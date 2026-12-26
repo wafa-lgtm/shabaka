@@ -30,7 +30,7 @@ npm run dev
 
 The site is a folder of plain files that runs on any static host. For GitHub Pages:
 
-1. The repository must be public, or the account must have a paid plan. You may want to rename it first, because the name becomes part of the address.
+1. The repository must be public, or the account must have a paid plan.
 2. Settings, Pages, Source: **GitHub Actions**.
 3. Actions, **Publish**, Run workflow.
 
