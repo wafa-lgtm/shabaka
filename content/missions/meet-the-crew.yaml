@@ -1,0 +1,40 @@
+title: [Meet the crew, تعرّف إلى الفريق]
+goal: ["You know what each device does.", "تعرف ما يفعله كل جهاز."]
+minutes: 5
+steps:
+  - title: [Four friends build every network, أربعة أصدقاء يبنون كل شبكة]
+    scene:
+      type: cast
+      items:
+        - { kind: pc, name: [PC, حاسوب], note: ["Uses the network", "يستخدم الشبكة"] }
+        - { kind: switch, name: [Switch, مبدّل], note: ["Joins devices in one place", "يصل الأجهزة في مكان واحد"] }
+        - { kind: router, name: [Router, موجّه], note: ["Joins different networks", "يصل الشبكات المختلفة"] }
+        - { kind: server, name: [Server, خادم], note: ["Gives pages and files", "يقدّم الصفحات والملفات"] }
+  - title: [This is a real switch, هذا مبدّل حقيقي]
+    scene:
+      type: photo
+      id: switch
+  - match: [Who does what?, من يفعل ماذا؟]
+    pairs:
+      - [[Switch, المبدّل], ["Joins the PCs of one office", "يصل حواسيب مكتب واحد"]]
+      - [[Router, الموجّه], ["Joins the office to the internet", "يصل المكتب بالإنترنت"]]
+      - [[Server, الخادم], ["Keeps the company website", "يحفظ موقع الشركة"]]
+      - [[PC, الحاسوب], ["Opens the website", "يفتح الموقع"]]
+  - title: [Your box at home is three in one, جهاز بيتك ثلاثة في واحد]
+    say: ["The home “router” hides a router, a small switch and a Wi-Fi access point. Companies buy them one by one.", "«راوتر» البيت يخفي موجّهًا ومبدّلًا صغيرًا ونقطة وصول Wi-Fi. أما الشركات فتشتري كل واحد وحده."]
+    scene: { type: photo, id: homerouter }
+  - title: [Follow me across the city, اتبعني عبر المدينة]
+    watch: ["Laila opens a page. See who touches the packet on the way.", "ليلى تفتح صفحة. انظر من يلمس الحزمة في الطريق."]
+    send: Laila www.shop.test web
+    start:
+      devices:
+        Laila: { kind: pc, at: [0, 0.8], config: "ip 192.168.1.10/24 192.168.1.1\ndns 203.0.113.80" }
+        Switch: { kind: switch, at: [1.4, 0.8] }
+        Router: { kind: router, at: [2.8, 0.8], config: "int g0/0\nip address 192.168.1.1 255.255.255.0\nno shut\nint g0/1\nip address 203.0.113.1 255.255.255.0\nno shut" }
+        Shop: { kind: server, at: [4.2, 0.8], config: "ip 203.0.113.80/24 203.0.113.1\nweb Welcome\ndns add www.shop.test 203.0.113.80" }
+      cables: ["Laila Switch", "Switch Router:g0/0", "Router:g0/1 Shop"]
+    after: ["Switch, router, server, and back. Every page you open does this.", "مبدّل ثم موجّه ثم خادم، ثم العودة. كل صفحة تفتحها تفعل هذا."]
+  - ask: ["Ten PCs in one room must share files. What do you buy?", "عشرة حواسيب في غرفة واحدة تتشارك الملفات. ماذا تشتري؟"]
+    options: [["A switch", "مبدّلًا"], ["Ten routers", "عشرة موجّهات"], ["A bigger screen", "شاشة أكبر"]]
+    answer: 0
+    why: ["One place, one network: a switch joins them.", "مكان واحد وشبكة واحدة: المبدّل يصلها."]

@@ -1,0 +1,48 @@
+title: [Your first cable, كابلك الأول]
+goal: ["Two PCs talk to each other over one cable.", "حاسوبان يتحدثان عبر كابل واحد."]
+minutes: 5
+steps:
+  - title: ["Hi, I am Sa'i!", "مرحبًا، أنا ساعي!"]
+    scene: { type: courier, text: ["I carry messages between computers. Build me a road and I will run.", "أحمل الرسائل بين الحواسيب. ابنِ لي طريقًا وسأركض."] }
+  - title: [Connect the two PCs, وصّل الحاسوبين]
+    net: ["Press **Cable**, then PC1, then PC2, then **Plug in**.", "اضغط **كابل** ثم PC1 ثم PC2 ثم **وصّل**."]
+    start:
+      devices: { PC1: { kind: pc, at: [0, 0] }, PC2: { kind: pc, at: [3, 0] } }
+    goals:
+      - do: [A cable runs from PC1 to PC2., يوجد كابل بين PC1 وPC2.]
+        run: cable PC1 PC2
+        check: { cable: PC1 PC2 }
+        tip: ["The Cable button is above the picture.", "زر الكابل فوق الصورة."]
+    after: ["Green dots mean the link works. The PCs woke up!", "النقاط الخضراء تعني أن الرابط يعمل. استيقظ الحاسوبان!"]
+  - title: [Give each PC an address, امنح كل حاسوب عنوانًا]
+    net: ["A cable is not enough. I need to know **where** each PC lives.", "الكابل لا يكفي. يجب أن أعرف **أين** يسكن كل حاسوب."]
+    start: keep
+    goals:
+      - do: ["Tap PC1 and give it `192.168.1.10`. Leave the mask as it is.", "اضغط PC1 وامنحه `192.168.1.10`. اترك القناع كما هو."]
+        on: PC1
+        run: ip 192.168.1.10/24
+        check: { ip: PC1 192.168.1.10/24 }
+        tip: ["Type it in the first field, then press Save.", "اكتبه في الحقل الأول ثم اضغط حفظ."]
+      - do: ["Give PC2 `192.168.1.20`.", "امنح PC2 `192.168.1.20`."]
+        on: PC2
+        run: ip 192.168.1.20/24
+        check: { ip: PC2 192.168.1.20/24 }
+        tip: ["Same as before, but on PC2.", "مثل السابق لكن على PC2."]
+  - title: [Send me!, أرسلني!]
+    net: ["Press **Send a ping**, then PC1, then PC2. A ping asks: “Are you there?”", "اضغط **أرسل ping** ثم PC1 ثم PC2. رسالة ping تسأل: «هل أنت هناك؟»"]
+    start: keep
+    goals:
+      - do: [PC1 pings PC2 and gets an answer., يرسل PC1 رسالة ping إلى PC2 ويصله الرد.]
+        on: PC1
+        run: ping 192.168.1.20
+        check: { did: PC1 ping 192.168.1.20 }
+        tip: ["Or open PC1, choose Command prompt, and type the ping.", "أو افتح PC1 واختر موجه الأوامر واكتب ping."]
+    after: ["You built a network. It is small, and it is real.", "لقد بنيت شبكة. صغيرة، لكنها حقيقية."]
+    pt:
+      - ["Place two PCs. Connect them with a **cross-over** cable, FastEthernet0 to FastEthernet0.", "ضع حاسوبين. وصّلهما بكابل **cross-over** من FastEthernet0 إلى FastEthernet0."]
+      - ["Give them the same two addresses in Desktop, IP Configuration.", "امنحهما العنوانين نفسيهما من Desktop ثم IP Configuration."]
+      - ["PC0, Desktop, Command Prompt: `ping 192.168.1.20`", "من PC0 ثم Desktop ثم Command Prompt: `ping 192.168.1.20`"]
+  - ask: ["You see green lights but the ping fails. What do you check next?", "الأضواء خضراء لكن ping يفشل. ماذا تفحص بعدها؟"]
+    options: [["The IP addresses", "عناوين IP"], ["The colour of the cable", "لون الكابل"], ["The size of the screen", "حجم الشاشة"]]
+    answer: 0
+    why: ["Green only says the cable works. Addresses come next.", "الأخضر يقول فقط إن الكابل يعمل. بعده تأتي العناوين."]

@@ -1,0 +1,41 @@
+title: [Addresses by themselves, عناوين تأتي وحدها]
+goal: ["The router hands out addresses, so nobody types them.", "يوزّع الموجّه العناوين فلا يكتبها أحد."]
+minutes: 8
+steps:
+  - title: [Forty phones walk in, أربعون هاتفًا يدخل]
+    say: ["Will you type an address into each one? **DHCP** does it in four short messages.", "هل ستكتب عنوانًا في كل واحد؟ يفعلها **DHCP** بأربع رسائل قصيرة."]
+    scene:
+      type: ladder
+      left: { kind: pc, name: [New PC, حاسوب جديد] }
+      right: { kind: router, name: [DHCP server, خادم DHCP] }
+      rows:
+        - { to: right, tag: DISCOVER, say: ["Hello? Can anybody give me an address?", "مرحبًا؟ هل يمنحني أحد عنوانًا؟"] }
+        - { to: left, tag: OFFER, say: ["Take `192.168.1.11`.", "خذ `192.168.1.11`."] }
+        - { to: right, tag: REQUEST, say: ["Yes, I want that one.", "نعم، أريد هذا."] }
+        - { to: left, tag: ACK, say: ["It is yours for a day.", "هو لك ليوم واحد."] }
+  - title: [Build a pool, أنشئ مجموعة عناوين]
+    net: ["Keep the first ten addresses for printers and servers.", "احتفظ بأول عشرة عناوين للطابعات والخوادم."]
+    start:
+      devices:
+        R1: { kind: router, at: [2, 0], config: "hostname R1\nint g0/0\nip address 192.168.1.1 255.255.255.0\nno shut" }
+        SW1: { kind: switch, at: [2, 1.150] }
+        Phone1: { kind: pc, at: [0.300, 1.900] }
+        Phone2: { kind: pc, at: [3.700, 1.900] }
+      cables: ["R1:g0/0 SW1:g0/1", "Phone1 SW1", "Phone2 SW1"]
+    goals:
+      - { do: ["Keep back 1 to 10: `ip dhcp excluded-address 192.168.1.1 192.168.1.10`", "احجز من 1 إلى 10: `ip dhcp excluded-address 192.168.1.1 192.168.1.10`"], on: R1, run: ip dhcp excluded-address 192.168.1.1 192.168.1.10, check: { config: [R1, "^ip dhcp excluded-address 192.168.1.1 192.168.1.10"] } }
+      - { do: ["`ip dhcp pool OFFICE`, then `network 192.168.1.0 255.255.255.0`.", "`ip dhcp pool OFFICE` ثم `network 192.168.1.0 255.255.255.0`."], on: R1, run: "ip dhcp pool OFFICE\nnetwork 192.168.1.0 255.255.255.0", check: { config: [R1, "^ip dhcp pool OFFICE$", "^ network 192.168.1.0 255.255.255.0$"] } }
+      - { do: ["Inside the pool, tell them the way out: `default-router 192.168.1.1`", "داخل المجموعة أخبرهم بطريق الخروج: `default-router 192.168.1.1`"], on: R1, run: "ip dhcp pool OFFICE\ndefault-router 192.168.1.1", check: { config: [R1, "^ default-router 192.168.1.1$"] } }
+      - { do: ["Tap Phone1 and press **Get it automatically**. Watch the four messages.", "اضغط Phone1 ثم **احصل عليه تلقائيًا**. شاهد الرسائل الأربع."], on: Phone1, run: ip dhcp, check: { dhcp: Phone1 } }
+      - { do: ["Now Phone2.", "الآن Phone2."], on: Phone2, run: ip dhcp, check: { dhcp: Phone2, ping: Phone1 Phone2 } }
+      - { do: ["Who has what? `show ip dhcp binding` on R1.", "من لديه ماذا؟ `show ip dhcp binding` على R1."], on: R1, exec: show ip dhcp binding, check: { did: R1 show ip dhcp binding } }
+    official: { title: Dynamically Configuring DHCP Server Options, url: "https://www.cisco.com/c/en/us/support/docs/ip/dynamic-address-allocation-resolution/22920-dhcp-ser.html", text: ["Cisco’s example uses the same kind of pool on a router.", "يستخدم مثال Cisco مجموعة من النوع نفسه على موجّه."] }
+    pt: [["On the PC: Desktop, IP Configuration, choose **DHCP**.", "على الحاسوب: Desktop ثم IP Configuration ثم اختر **DHCP**."]]
+  - ask: ["A PC has the address `169.254.12.7`. What happened?", "عنوان الحاسوب `169.254.12.7`. ماذا حدث؟"]
+    options: [["No DHCP server answered, so it made one up", "لم يرد أي خادم DHCP فاخترع عنوانًا"], ["It has a perfect address", "لديه عنوان ممتاز"], ["It is a router", "إنه موجّه"]]
+    answer: 0
+    why: ["Seeing 169.254 means: look for the DHCP server or the cable.", "رؤية 169.254 تعني: ابحث عن خادم DHCP أو الكابل."]
+  - ask: ["The DHCP server is behind another router. What helps?", "خادم DHCP خلف موجّه آخر. ما الحل؟"]
+    options: ["ip helper-address", "no shutdown", "hostname"]
+    answer: 0
+    why: ["The request is a shout, and routers stop shouts. This command carries it on.", "الطلب نداء عام والموجّهات توقف النداء. هذا الأمر يمرره."]

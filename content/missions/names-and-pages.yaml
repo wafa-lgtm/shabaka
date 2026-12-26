@@ -1,0 +1,47 @@
+title: [From a name to a page, من اسم إلى صفحة]
+goal: ["You know what happens after you type a web address.", "تعرف ما يحدث بعد كتابة عنوان موقع."]
+minutes: 7
+steps:
+  - title: [People like names, الناس تحب الأسماء]
+    say: ["You remember `shop.test`, not `203.0.113.80`. **DNS** is the phone book.", "أنت تتذكر `shop.test` لا `203.0.113.80`. و**DNS** هو دليل الهاتف."]
+    scene:
+      type: ladder
+      left: { kind: pc, name: [You, أنت] }
+      right: { kind: server, name: DNS }
+      rows:
+        - { to: right, tag: DNS, say: ["Where is `shop.test`?", "أين `shop.test`؟"] }
+        - { to: left, tag: DNS, say: ["At `203.0.113.80`.", "في `203.0.113.80`."] }
+  - title: [Shake hands first, المصافحة أولًا]
+    say: ["Before a page is sent, both sides say hello three times. This is TCP.", "قبل إرسال الصفحة يتبادل الطرفان التحية ثلاث مرات. هذا هو TCP."]
+    scene:
+      type: ladder
+      left: { kind: pc, name: [You, أنت] }
+      right: { kind: server, name: [Web server, خادم الويب] }
+      rows:
+        - { to: right, tag: SYN, say: ["Can we talk?", "هل نتحدث؟"] }
+        - { to: left, tag: SYN-ACK, say: ["Yes! Do you hear me?", "نعم! هل تسمعني؟"] }
+        - { to: right, tag: ACK, say: ["I hear you.", "أسمعك."] }
+        - { to: right, tag: GET, say: ["The page, please.", "الصفحة من فضلك."] }
+        - { to: left, tag: DATA, say: ["Here it is.", "تفضل."] }
+  - title: [Open the shop, افتح المتجر]
+    net: ["The shop is ready, but its name is not in the phone book.", "المتجر جاهز لكن اسمه ليس في الدليل."]
+    start:
+      devices:
+        You: { kind: pc, at: [0, 0.700], config: "ip 192.168.1.10/24 192.168.1.1\ndns 192.168.1.53" }
+        SW1: { kind: switch, at: [1.700, 0.700] }
+        DNS: { kind: server, at: [1.700, 2.100], config: ip 192.168.1.53/24 192.168.1.1 }
+        R1: { kind: router, at: [3.400, 0.700], config: "int g0/0\nip address 192.168.1.1 255.255.255.0\nno shut\nint g0/1\nip address 203.0.113.1 255.255.255.0\nno shut" }
+        Shop: { kind: server, at: [5, 0.700], config: "ip 203.0.113.80/24 203.0.113.1\nweb Fresh bread today" }
+      cables: ["You SW1", "DNS SW1", "SW1 R1:g0/0", "R1:g0/1 Shop"]
+    goals:
+      - { do: ["Test the shop by number. On You: `curl 203.0.113.80`", "اختبر المتجر بالرقم. على You: ‏`curl 203.0.113.80`"], on: You, run: curl 203.0.113.80, check: { did: You curl 203.0.113.80 }, tip: ["`curl` is a small browser for the command line.", "`curl` متصفح صغير لسطر الأوامر."] }
+      - { do: ["On the server DNS, add the name: `dns add shop.test 203.0.113.80`", "على الخادم DNS أضف الاسم: `dns add shop.test 203.0.113.80`"], on: DNS, run: dns add shop.test 203.0.113.80, check: { web: You shop.test } }
+      - { do: ["Now open it by name: `curl shop.test`", "افتحه الآن بالاسم: `curl shop.test`"], on: You, run: curl shop.test, check: { did: You curl shop.test } }
+    after: ["ARP, DNS, TCP, page. You just watched the whole internet in one click.", "ARP ثم DNS ثم TCP ثم الصفحة. شاهدت الإنترنت كله في ضغطة واحدة."]
+  - match: [Which door number?, ما رقم الباب؟]
+    pairs: [["22", SSH], ["53", DNS], ["80", HTTP], ["443", HTTPS]]
+    after: ["Doors are called **ports**. One server can have many.", "تسمى الأبواب **منافذ** (ports). وللخادم الواحد أبواب كثيرة."]
+  - ask: ["`ping 8.8.8.8` works, but no website opens. What is broken?", "يعمل `ping 8.8.8.8` لكن لا يفتح أي موقع. ما المعطّل؟"]
+    options: [DNS, ["The cable", "الكابل"], ["The gateway", "البوابة"]]
+    answer: 0
+    why: ["Numbers work, names do not. So it is DNS. You will hear this sentence often!", "الأرقام تعمل والأسماء لا. إذن هو DNS. ستسمع هذه الجملة كثيرًا!"]

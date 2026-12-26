@@ -1,0 +1,35 @@
+title: [Guard the wall socket, احرس مقبس الجدار]
+goal: ["A stranger who plugs in gets nothing.", "الغريب الذي يوصّل جهازه لا يحصل على شيء."]
+minutes: 7
+steps:
+  - title: [A visitor finds a free socket, زائر يجد مقبسًا فارغًا]
+    say: ["Every open port in a lobby is an open door into the company.", "كل منفذ مفتوح في البهو هو باب مفتوح إلى الشركة."]
+    scene: { type: photo, id: ports }
+  - title: [Only the known PC, الحاسوب المعروف فقط]
+    net: ["Let the switch remember the PC of the front desk.", "دع المبدّل يتذكر حاسوب الاستقبال."]
+    start:
+      devices:
+        Desk: { kind: pc, at: [0, 0], config: ip 10.0.0.10/24 }
+        Stranger: { kind: pc, at: [0, 1.800], config: ip 10.0.0.66/24 }
+        SW1: { kind: switch, at: [2, 0.900], config: hostname SW1 }
+        Files: { kind: server, at: [4, 0.900], config: ip 10.0.0.2/24 }
+      cables: ["Desk SW1:fa0/1", "SW1:g0/1 Files"]
+    goals:
+      - { do: ["On `fa0/1`: `switchport mode access`, then `switchport port-security`.", "على `fa0/1`: ‏`switchport mode access` ثم `switchport port-security`."], on: SW1, run: "interface fa0/1\nswitchport mode access\nswitchport port-security", check: { secure: SW1 fa0/1 } }
+      - { do: ["Learn it once and keep it: `switchport port-security mac-address sticky`", "تعلّمه مرة واحتفظ به: `switchport port-security mac-address sticky`"], on: SW1, run: "interface fa0/1\nswitchport port-security mac-address sticky", check: { config: [SW1, "port-security mac-address sticky"] } }
+      - { do: ["Let Desk ping Files, so the switch sees it.", "أرسل ping من Desk إلى Files ليراه المبدّل."], on: Desk, run: ping 10.0.0.2, check: { did: Desk ping 10.0.0.2 } }
+      - { do: ["Now play the bad guy: unplug Desk, and plug Stranger into `fa0/1`.", "العب دور المتسلل: افصل Desk ووصّل Stranger بـ `fa0/1`."], run: "uncable Desk SW1\ncable Stranger SW1:fa0/1", check: { cable: "Stranger SW1:fa0/1" } }
+      - { do: ["Stranger tries to reach Files.", "يحاول Stranger الوصول إلى Files."], on: Stranger, run: ping 10.0.0.2, check: { did: Stranger ping 10.0.0.2, noping: Stranger Files } }
+    after: ["The port shut itself. Look at **Ports**: closed by security.", "أغلق المنفذ نفسه. انظر إلى **المنافذ**: أغلقته الحماية."]
+  - title: [Open it again, افتحه من جديد]
+    net: ["The desk PC is back. Wake the port up.", "عاد حاسوب الاستقبال. أيقظ المنفذ."]
+    start: keep
+    goals:
+      - { do: ["Plug Desk back into `fa0/1`.", "أعد Desk إلى `fa0/1`."], run: "uncable Stranger SW1\ncable Desk SW1:fa0/1", check: { cable: "Desk SW1:fa0/1" } }
+      - { do: ["On the port: `shutdown`, then `no shutdown`.", "على المنفذ: `shutdown` ثم `no shutdown`."], on: SW1, run: "interface fa0/1\nshutdown\nno shutdown", check: { up: SW1 fa0/1, ping: Desk Files } }
+  - order: [What do you do with ports nobody uses?, ماذا تفعل بالمنافذ غير المستخدمة؟]
+    items: [["List the ports that are not used", "اكتب قائمة بالمنافذ غير المستخدمة"], ["Put them into an empty VLAN", "ضعها في VLAN فارغة"], ["`shutdown` them all", "أوقفها كلها بـ `shutdown`"], ["Write it down", "دوّن ذلك"]]
+  - ask: ["What does **sticky** mean?", "ماذا تعني كلمة **sticky**؟"]
+    options: [["The switch learns the address and keeps it", "يتعلم المبدّل العنوان ويحتفظ به"], ["The cable cannot be pulled out", "لا يمكن نزع الكابل"]]
+    answer: 0
+    why: ["Save the settings, or it forgets after a restart.", "احفظ الإعدادات وإلا نسيه بعد إعادة التشغيل."]

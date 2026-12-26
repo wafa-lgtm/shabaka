@@ -1,0 +1,54 @@
+title: [Build a whole company, ابنِ شركة كاملة]
+goal: ["You build a real office network from start to end.", "تبني شبكة مكتب حقيقية من البداية إلى النهاية."]
+minutes: 20
+steps:
+  - title: [Your first customer, عميلك الأول]
+    say: ["Bright Dental has a reception, two doctors and a file server. They want internet, and patients must never see the files.", "عيادة Bright Dental فيها استقبال وطبيبان وخادم ملفات. تريد الإنترنت، ويجب ألا يرى المرضى الملفات."]
+    scene:
+      type: table
+      head: [["Team", "الفريق"], [VLAN, VLAN], ["Network", "الشبكة"]]
+      rows:
+        - [["Staff", "الموظفون"], "10", "192.168.10.0/24"]
+        - [["Guests", "الضيوف"], "50", "192.168.50.0/24"]
+        - [["Internet", "الإنترنت"], "-", "203.0.113.2/30"]
+  - title: ["Part 1: the switch", "الجزء 1: المبدّل"]
+    net: ["Two VLANs, and a trunk up to the router.", "شبكتا VLAN وجذع إلى الموجّه."]
+    start:
+      devices:
+        Staff: { kind: pc, at: [0, 0] }
+        Files: { kind: server, at: [0, 1.150], config: "ip 192.168.10.5/24 192.168.10.1\nweb Patient files" }
+        Guest: { kind: pc, at: [0, 2.300] }
+        SW1: { kind: switch, at: [1.700, 1.150], config: hostname SW1 }
+        R1: { kind: router, at: [3.300, 1.150], config: hostname R1 }
+        ISP: { kind: router, at: [4.800, 1.150], config: "hostname ISP\nint g0/1\nip address 203.0.113.1 255.255.255.252\nno shut\nint g0/0\nip address 198.51.100.1 255.255.255.0\nno shut" }
+        Web: { kind: server, at: [6.200, 1.150], config: "ip 198.51.100.80/24 198.51.100.1\nweb The internet" }
+      cables: ["Staff SW1:fa0/1", "Files SW1:fa0/2", "Guest SW1:fa0/3", "SW1:g0/1 R1:g0/0", "R1:g0/1 ISP:g0/1", "ISP:g0/0 Web"]
+    goals:
+      - { do: ["Ports `fa0/1` and `fa0/2` are in VLAN 10.", "المنفذان `fa0/1` و`fa0/2` في VLAN 10."], on: SW1, run: "vlan 10\nname STAFF\ninterface range fa0/1-2\nswitchport mode access\nswitchport access vlan 10", check: { vlan: SW1 fa0/1 10, config: [SW1, "FastEthernet0/2\\n( .*\\n)* switchport access vlan 10"] } }
+      - { do: ["Port `fa0/3` is in VLAN 50.", "المنفذ `fa0/3` في VLAN 50."], on: SW1, run: "vlan 50\nname GUESTS\ninterface fa0/3\nswitchport mode access\nswitchport access vlan 50", check: { vlan: SW1 fa0/3 50 } }
+      - { do: ["`g0/1` is a trunk.", "المنفذ `g0/1` جذع."], on: SW1, run: "interface g0/1\nswitchport mode trunk", check: { trunk: SW1 g0/1 } }
+  - title: ["Part 2: the router", "الجزء 2: الموجّه"]
+    net: ["Two doors inside, one door outside.", "بابان في الداخل وباب في الخارج."]
+    start: keep
+    goals:
+      - { do: ["Switch on `g0/0`. Sub-interface `.10` gets `192.168.10.1`, sub-interface `.50` gets `192.168.50.1`.", "شغّل `g0/0`. يأخذ المنفذ الفرعي `.10` العنوان `192.168.10.1` ويأخذ `.50` العنوان `192.168.50.1`."], on: R1, run: "interface g0/0\nno shutdown\ninterface g0/0.10\nencapsulation dot1q 10\nip address 192.168.10.1 255.255.255.0\ninterface g0/0.50\nencapsulation dot1q 50\nip address 192.168.50.1 255.255.255.0", check: { up: R1 g0/0, ping: Files 192.168.10.1, config: [R1, "0/0.50\\n( .*\\n)* ip address 192.168.50.1 255.255.255.0"] } }
+      - { do: ["`g0/1` gets `203.0.113.2`, mask `255.255.255.252`. The default route goes to `203.0.113.1`.", "يأخذ `g0/1` العنوان `203.0.113.2` بالقناع `255.255.255.252`. والمسار الافتراضي إلى `203.0.113.1`."], on: R1, run: "interface g0/1\nip address 203.0.113.2 255.255.255.252\nno shutdown\nexit\nip route 0.0.0.0 0.0.0.0 203.0.113.1", check: { ip: R1 203.0.113.2/30, up: R1 g0/1, config: [R1, "^ip route 0.0.0.0 0.0.0.0 203.0.113.1"] } }
+  - title: ["Part 3: addresses and internet", "الجزء 3: العناوين والإنترنت"]
+    net: ["DHCP for both teams, then NAT.", "خدمة DHCP للفريقين ثم NAT."]
+    start: keep
+    goals:
+      - { do: ["Pools for both networks, each with its own `default-router`. Keep back .1 to .10 for staff. Then Staff and Guest get addresses.", "مجموعة لكل شبكة مع `default-router` الخاص بها. احجز .1 إلى .10 للموظفين. ثم يحصل Staff وGuest على عنوانين."], on: R1, run: "ip dhcp excluded-address 192.168.10.1 192.168.10.10\nip dhcp pool STAFF\nnetwork 192.168.10.0 255.255.255.0\ndefault-router 192.168.10.1\nip dhcp pool GUESTS\nnetwork 192.168.50.0 255.255.255.0\ndefault-router 192.168.50.1", check: { config: [R1, "^ network 192.168.10.0 255.255.255.0", "^ network 192.168.50.0 255.255.255.0", "^ default-router 192.168.10.1", "^ default-router 192.168.50.1", "^ip dhcp excluded-address 192.168.10.1 192.168.10.10"] } }
+      - { do: ["Staff gets an address automatically.", "يحصل Staff على عنوان تلقائيًا."], on: Staff, run: ip dhcp, check: { dhcp: Staff } }
+      - { do: ["Guest too.", "وكذلك Guest."], on: Guest, run: ip dhcp, check: { dhcp: Guest } }
+      - { do: ["NAT: both doors `inside`, `g0/1` `outside`, access list 1 with both networks, overload.", "خدمة NAT: البابان `inside` و`g0/1` ‏`outside` وقائمة وصول 1 بالشبكتين مع overload."], on: R1, run: "interface g0/0.10\nip nat inside\ninterface g0/0.50\nip nat inside\ninterface g0/1\nip nat outside\nexit\naccess-list 1 permit 192.168.10.0 0.0.0.255\naccess-list 1 permit 192.168.50.0 0.0.0.255\nip nat inside source list 1 interface g0/1 overload", check: { web: Staff 198.51.100.80, ping: Guest Web } }
+  - title: ["Part 4: keep guests out", "الجزء 4: أبعد الضيوف"]
+    net: ["Guests may use the internet, but nothing in `192.168.10.0`.", "يستخدم الضيوف الإنترنت، لكن لا شيء في `192.168.10.0`."]
+    start: keep
+    goals:
+      - { do: ["Access list 100 on `g0/0.50`, direction `in`: deny to staff, permit the rest.", "قائمة وصول 100 على `g0/0.50` بالاتجاه `in`: امنع الوصول إلى الموظفين واسمح بالباقي."], on: R1, run: "access-list 100 deny ip any 192.168.10.0 0.0.0.255\naccess-list 100 permit ip any any\ninterface g0/0.50\nip access-group 100 in", check: { noping: Guest Files, ping: Guest Web }, tip: ["`access-list 100 deny ip any 192.168.10.0 0.0.0.255`", "`access-list 100 deny ip any 192.168.10.0 0.0.0.255`"] }
+      - { do: ["Save R1.", "احفظ R1."], on: R1, exec: "copy running-config startup-config\n\n", check: { saved: R1 } }
+      - { do: ["Save SW1.", "احفظ SW1."], on: SW1, exec: "copy running-config startup-config\n\n", check: { saved: SW1 } }
+    after: ["You just did a job that companies pay for.", "لقد أنجزت عملًا تدفع الشركات مقابله."]
+    pt: [["Build the same network in Packet Tracer and save it as `bright-dental.pkt`. It is the first piece of your portfolio.", "ابنِ الشبكة نفسها في Packet Tracer واحفظها باسم `bright-dental.pkt`. هذه أول قطعة في معرض أعمالك."]]
+  - order: [Hand it over to the customer, سلّم الشبكة إلى العميل]
+    items: [["Test every wish of the customer", "اختبر كل طلب للعميل"], ["Draw the network on one page", "ارسم الشبكة في صفحة واحدة"], ["Give the passwords to one person only", "سلّم كلمات المرور لشخص واحد فقط"], ["Explain how to reach you", "اشرح كيف يتواصلون معك"], ["Send the invoice", "أرسل الفاتورة"]]

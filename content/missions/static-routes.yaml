@@ -1,0 +1,42 @@
+title: [Tell routers the way, أخبر الموجّهات بالطريق]
+goal: ["You write routes by hand, there and back.", "تكتب المسارات بيدك ذهابًا وإيابًا."]
+minutes: 8
+steps:
+  - title: [A router knows only its own streets, الموجّه يعرف شوارعه فقط]
+    watch: ["Riyadh wants to reach Cairo. Watch where the packet gets lost.", "الرياض تريد الوصول إلى القاهرة. شاهد أين تضيع الحزمة."]
+    send: Riyadh Cairo
+    start:
+      devices:
+        Riyadh: { kind: pc, at: [0, 0.600], config: ip 10.1.0.10/24 10.1.0.1 }
+        R1: { kind: router, at: [1.700, 0.600], config: "hostname R1\nint g0/0\nip address 10.1.0.1 255.255.255.0\nno shut\nint g0/1\nip address 10.0.0.1 255.255.255.252\nno shut" }
+        R2: { kind: router, at: [3.600, 0.600], config: "hostname R2\nint g0/0\nip address 10.2.0.1 255.255.255.0\nno shut\nint g0/1\nip address 10.0.0.2 255.255.255.252\nno shut" }
+        Cairo: { kind: pc, at: [5.300, 0.600], config: ip 10.2.0.10/24 10.2.0.1 }
+      cables: ["Riyadh R1:g0/0", "R1:g0/1 R2:g0/1", "R2:g0/0 Cairo"]
+    after: ["R1 has never heard of `10.2.0.0`.", "لم يسمع R1 بالشبكة `10.2.0.0` من قبل."]
+  - title: [How to write a route, كيف تكتب مسارًا]
+    scene:
+      type: code
+      lines:
+        - { cmd: "ip route", say: ["A new road", "طريق جديد"] }
+        - { cmd: "  10.2.0.0 255.255.255.0", say: ["To which network", "إلى أي شبكة"] }
+        - { cmd: "  10.0.0.2", say: ["Give it to this neighbour", "سلّمها إلى هذا الجار"] }
+  - title: [There and back, ذهاب وإياب]
+    net: ["One road is not enough. The answer must find its way home.", "طريق واحد لا يكفي. يجب أن يجد الرد طريق العودة."]
+    start: keep
+    goals:
+      - { do: ["On R1, a route to `10.2.0.0` through `10.0.0.2`.", "على R1 مسار إلى `10.2.0.0` عبر `10.0.0.2`."], on: R1, run: ip route 10.2.0.0 255.255.255.0 10.0.0.2, check: { config: [R1, "^ip route 10.2.0.0 255.255.255.0 10.0.0.2"] }, tip: ["`ip route 10.2.0.0 255.255.255.0 10.0.0.2`", "`ip route 10.2.0.0 255.255.255.0 10.0.0.2`"] }
+      - { do: ["Send a ping now. It arrives, but the answer is lost at R2. Add the way back on R2.", "أرسل ping الآن. يصل لكن الرد يضيع عند R2. أضف طريق العودة في R2."], on: R2, run: ip route 10.1.0.0 255.255.255.0 10.0.0.1, check: { ping: Riyadh Cairo }, tip: ["To `10.1.0.0`, through `10.0.0.1`.", "إلى `10.1.0.0` عبر `10.0.0.1`."] }
+      - { do: ["From Riyadh, see every stop: `tracert 10.2.0.10`", "من Riyadh شاهد كل محطة: `tracert 10.2.0.10`"], on: Riyadh, run: tracert 10.2.0.10, check: { did: Riyadh tracert } }
+  - title: ["“Everything else goes there”", "«كل ما عدا ذلك يذهب هناك»"]
+    say: ["You cannot write a road for every network on the internet. The **default route** covers them all.", "لا يمكنك كتابة طريق لكل شبكة في الإنترنت. **المسار الافتراضي** يشملها كلها."]
+    scene:
+      type: code
+      lines: [{ cmd: "ip route 0.0.0.0 0.0.0.0 203.0.113.1", say: ["Any network → my internet provider", "أي شبكة ← مزوّد الإنترنت"] }]
+  - ask: ["Two routes fit the packet: `10.2.0.0/16` and `10.2.5.0/24`. Which one wins for `10.2.5.9`?", "مساران يناسبان الحزمة: `10.2.0.0/16` و`10.2.5.0/24`. أيهما يفوز مع `10.2.5.9`؟"]
+    options: ["10.2.5.0/24", "10.2.0.0/16"]
+    answer: 0
+    why: ["The more exact one always wins.", "الأدق يفوز دائمًا."]
+  - ask: ["A ping reaches the server, but no answer comes. A likely reason?", "وصل ping إلى الخادم لكن لا يأتي رد. ما السبب المحتمل؟"]
+    options: [["A route back is missing", "ينقص مسار العودة"], ["The server is too fast", "الخادم سريع جدًا"]]
+    answer: 0
+    why: ["Always check both directions.", "افحص الاتجاهين دائمًا."]

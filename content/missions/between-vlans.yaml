@@ -1,0 +1,46 @@
+title: [A router on a stick, موجّه على عصا]
+goal: ["VLANs reach each other through one router port.", "تصل شبكات VLAN بعضها ببعض عبر منفذ موجّه واحد."]
+minutes: 9
+steps:
+  - title: [One port, many doors, منفذ واحد وأبواب كثيرة]
+    say: ["Cut one router port into **sub-interfaces**. Each belongs to one VLAN and is the gateway of that VLAN.", "قسّم منفذ الموجّه إلى **منافذ فرعية**. كل واحد لشبكة VLAN واحدة وهو بوابتها."]
+    scene:
+      type: cast
+      items:
+        - { kind: router, name: g0/0.10, note: ["Door of VLAN 10", "باب VLAN 10"] }
+        - { kind: router, name: g0/0.11, note: ["Door of VLAN 11", "باب VLAN 11"] }
+  - title: [Rebuild Cisco’s example, أعد بناء مثال Cisco]
+    net: ["VLANs 10 and 11, one switch, one router. First the trunk, then the two doors.", "شبكتا VLAN 10 و11 ومبدّل واحد وموجّه واحد. الجذع أولًا ثم البابان."]
+    start:
+      devices:
+        PC1: { kind: pc, at: [0, 0], config: ip 10.10.11.10/24 10.10.11.1 }
+        PC2: { kind: pc, at: [0, 1.800], config: ip 10.10.10.10/24 10.10.10.1 }
+        SW1: { kind: switch, at: [2, 0.900], config: "hostname SW1\nvlan 10\nvlan 11\nint fa0/1\nswitchport mode access\nswitchport access vlan 11\nint fa0/2\nswitchport mode access\nswitchport access vlan 10" }
+        R1: { kind: router, at: [4.200, 0.900], config: hostname R1 }
+      cables: ["PC1 SW1:fa0/1", "PC2 SW1:fa0/2", "SW1:g0/2 R1:g0/0"]
+    goals:
+      - { do: ["SW1 `g0/2` becomes a trunk.", "يصبح `g0/2` في SW1 جذعًا."], on: SW1, run: "interface g0/2\nswitchport mode trunk", check: { trunk: SW1 g0/2 } }
+      - { do: ["Switch on R1 `g0/0`. It gets no address itself.", "شغّل `g0/0` في R1. لا يأخذ عنوانًا بنفسه."], on: R1, run: "interface g0/0\nno shutdown", check: { up: R1 g0/0 } }
+      - { do: ["Door for VLAN 10: `interface g0/0.10`, `encapsulation dot1q 10`, address `10.10.10.1`.", "باب VLAN 10: ‏`interface g0/0.10` ثم `encapsulation dot1q 10` ثم العنوان `10.10.10.1`."], on: R1, run: "interface g0/0.10\nencapsulation dot1q 10\nip address 10.10.10.1 255.255.255.0", check: { ping: PC2 10.10.10.1 }, tip: ["The number after the dot is free to choose. Using the VLAN number keeps it clear.", "الرقم بعد النقطة اختياري. واستخدام رقم VLAN أوضح."] }
+      - { do: ["Door for VLAN 11, address `10.10.11.1`.", "باب VLAN 11 بالعنوان `10.10.11.1`."], on: R1, run: "interface g0/0.11\nencapsulation dot1q 11\nip address 10.10.11.1 255.255.255.0", check: { ping: PC1 10.10.11.1 } }
+      - { do: [PC1 pings PC2., يرسل PC1 رسالة ping إلى PC2.], on: PC1, run: ping 10.10.10.10, check: { did: PC1 ping, ping: PC1 PC2 } }
+    official: { title: Configure InterVLAN Routing with the Use of an External Router, url: "https://www.cisco.com/c/en/us/support/docs/lan-switching/inter-vlan-routing/14976-50.html", text: ["Same VLANs and addresses as in Cisco’s document. Port names differ, because our router has other ports.", "شبكات VLAN والعناوين نفسها في وثيقة Cisco. أسماء المنافذ تختلف لأن منافذ موجّهنا مختلفة."] }
+    pt:
+      - ["2911 router, 2960 switch, two PCs. On a 2911 the port is `g0/0`, just like here.", "موجّه 2911 ومبدّل 2960 وحاسوبان. المنفذ في 2911 هو `g0/0` كما هنا."]
+  - title: [Up the stick and down again, صعودًا ونزولًا على العصا]
+    watch: ["Look at the tag: it goes up as 11 and comes down as 10.", "انظر إلى الوسم: يصعد 11 وينزل 10."]
+    send: PC1 PC2
+    start: keep
+  - title: [The faster way, الطريقة الأسرع]
+    say: ["Bigger offices use a **layer 3 switch**. It routes inside, without the extra trip.", "المكاتب الأكبر تستخدم **مبدّل طبقة ثالثة**. يوجّه داخله بلا رحلة إضافية."]
+    scene:
+      type: code
+      lines:
+        - { cmd: ip routing, say: ["The switch may route", "يسمح للمبدّل بالتوجيه"] }
+        - { cmd: interface vlan 10, say: ["A door inside the switch", "باب داخل المبدّل"] }
+        - { cmd: ip address 10.10.10.1 255.255.255.0 }
+        - { cmd: no shutdown }
+  - ask: ["PC1 reaches its gateway but not PC2. The trunk allows only VLAN 11. Why does it fail?", "يصل PC1 إلى بوابته لكن لا يصل إلى PC2. الجذع يسمح بـ VLAN 11 فقط. لماذا يفشل؟"]
+    options: [["VLAN 10 cannot come down the trunk", "لا تستطيع VLAN 10 النزول عبر الجذع"], ["PC1 has the wrong mask", "قناع PC1 خاطئ"]]
+    answer: 0
+    why: ["Both VLANs must be allowed on the trunk.", "يجب السماح للشبكتين على الجذع."]

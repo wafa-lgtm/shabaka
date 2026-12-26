@@ -1,0 +1,48 @@
+title: [One address for everybody, عنوان واحد للجميع]
+goal: ["A whole office goes online with one public address.", "مكتب كامل يتصل بالإنترنت بعنوان عام واحد."]
+minutes: 9
+steps:
+  - title: [Private addresses may not go outside, العناوين الخاصة لا تخرج]
+    say: ["Millions of homes use `192.168.1.10`. The internet would not know where to answer. So the router writes its own address on the packet.", "ملايين البيوت تستخدم `192.168.1.10`. لن يعرف الإنترنت أين يرد. لذلك يكتب الموجّه عنوانه هو على الحزمة."]
+    scene:
+      type: ladder
+      left: { kind: pc, name: 192.168.1.10 }
+      right: { kind: router, name: 203.0.113.2 }
+      rows:
+        - { to: right, tag: "from .10", say: ["Please take this to the shop.", "خذ هذه إلى المتجر من فضلك."] }
+        - { to: right, tag: "NAT", say: ["I cross out your address and write mine. I note who asked.", "أشطب عنوانك وأكتب عنواني، وأدوّن من طلب."] }
+        - { to: left, tag: "NAT", say: ["The answer came. My list says it is for you.", "وصل الرد. قائمتي تقول إنه لك."] }
+  - title: [Take the office online, صِل المكتب بالإنترنت]
+    net: ["Everything is wired. Only the translation is missing.", "كل شيء موصول. تنقص الترجمة فقط."]
+    start:
+      devices:
+        PC1: { kind: pc, at: [0, 0], config: ip 192.168.1.10/24 192.168.1.1 }
+        PC2: { kind: pc, at: [0, 1.700], config: ip 192.168.1.11/24 192.168.1.1 }
+        SW1: { kind: switch, at: [1.500, 0.850] }
+        R1: { kind: router, at: [3, 0.850], config: "hostname R1\nint g0/0\nip address 192.168.1.1 255.255.255.0\nno shut\nint g0/1\nip address 203.0.113.2 255.255.255.252\nno shut\nip route 0.0.0.0 0.0.0.0 203.0.113.1" }
+        ISP: { kind: router, at: [4.600, 0.850], config: "hostname ISP\nint g0/1\nip address 203.0.113.1 255.255.255.252\nno shut\nint g0/0\nip address 198.51.100.1 255.255.255.0\nno shut" }
+        Web: { kind: server, at: [6.100, 0.850], config: "ip 198.51.100.80/24 198.51.100.1\nweb Hello from the internet" }
+      cables: ["PC1 SW1", "PC2 SW1", "SW1 R1:g0/0", "R1:g0/1 ISP:g0/1", "ISP:g0/0 Web"]
+    goals:
+      - { do: ["Mark the inner side: on `g0/0`, `ip nat inside`.", "حدّد الجهة الداخلية: على `g0/0` اكتب `ip nat inside`."], on: R1, run: "interface g0/0\nip nat inside", check: { config: [R1, "GigabitEthernet0/0\\n( .*\\n)* ip nat inside"] } }
+      - { do: ["Mark the outer side: on `g0/1`, `ip nat outside`.", "حدّد الجهة الخارجية: على `g0/1` اكتب `ip nat outside`."], on: R1, run: "interface g0/1\nip nat outside", check: { config: [R1, "GigabitEthernet0/1\\n( .*\\n)* ip nat outside"] } }
+      - { do: ["Who may go out? `access-list 1 permit 192.168.1.0 0.0.0.255`", "من يحق له الخروج؟ `access-list 1 permit 192.168.1.0 0.0.0.255`"], on: R1, run: access-list 1 permit 192.168.1.0 0.0.0.255, check: { config: [R1, "^access-list 1 permit 192.168.1.0 0.0.0.255"] } }
+      - { do: ["Join them: `ip nat inside source list 1 interface g0/1 overload`", "اجمعها: `ip nat inside source list 1 interface g0/1 overload`"], on: R1, run: ip nat inside source list 1 interface g0/1 overload, check: { web: PC1 198.51.100.80, ping: PC2 Web }, tip: ["**overload** lets many PCs share one address.", "كلمة **overload** تسمح لحواسيب كثيرة بمشاركة عنوان واحد."] }
+      - { do: ["Send pings from both PCs, then read the list: `show ip nat translations`", "أرسل ping من الحاسوبين ثم اقرأ القائمة: `show ip nat translations`"], on: R1, exec: show ip nat translations, check: { did: R1 show ip nat translations } }
+  - title: [Rebuild Cisco’s example, أعد بناء مثال Cisco]
+    net: ["Same idea, but the shared address comes from a **pool** with one address, `172.16.10.1`.", "الفكرة نفسها، لكن العنوان المشترك يأتي من **مجموعة** فيها عنوان واحد `172.16.10.1`."]
+    start:
+      devices:
+        A: { kind: pc, at: [0, 0], config: ip 10.10.10.5/24 10.10.10.1 }
+        B: { kind: pc, at: [0, 1.700], config: ip 10.10.20.5/24 10.10.20.1 }
+        NAT: { kind: router, at: [2.300, 0.850], config: "hostname NAT\nint g0/0\nip address 10.10.10.1 255.255.255.0\nip nat inside\nno shut\nint g0/1\nip address 10.10.20.1 255.255.255.0\nip nat inside\nno shut\nint g0/2\nip address 172.16.10.64 255.255.255.0\nip nat outside\nno shut\naccess-list 7 permit 10.10.10.0 0.0.0.31\naccess-list 7 permit 10.10.20.0 0.0.0.31" }
+        Web: { kind: server, at: [4.600, 0.850], config: "ip 172.16.10.200/24 172.16.10.64\nweb Hello" }
+      cables: ["A NAT:g0/0", "B NAT:g0/1", "NAT:g0/2 Web"]
+    goals:
+      - { do: ["Make the pool: `ip nat pool ovrld 172.16.10.1 172.16.10.1 prefix-length 24`", "أنشئ المجموعة: `ip nat pool ovrld 172.16.10.1 172.16.10.1 prefix-length 24`"], on: NAT, run: ip nat pool ovrld 172.16.10.1 172.16.10.1 prefix-length 24, check: { config: [NAT, "^ip nat pool ovrld 172.16.10.1 172.16.10.1"] } }
+      - { do: ["Use it: `ip nat inside source list 7 pool ovrld overload`", "استخدمها: `ip nat inside source list 7 pool ovrld overload`"], on: NAT, run: ip nat inside source list 7 pool ovrld overload, check: { config: [NAT, "^ip nat inside source list 7 pool ovrld overload"], web: A 172.16.10.200 } }
+    official: { title: Configure Network Address Translation, url: "https://www.cisco.com/c/en/us/support/docs/ip/network-address-translation-nat/13772-12.html", text: ["Addresses, list 7 and pool `ovrld` come from this document. Only the port names are ours.", "العناوين والقائمة 7 والمجموعة `ovrld` من هذه الوثيقة. أسماء المنافذ فقط من عندنا."] }
+  - ask: ["Access list 7 permits `10.10.10.0 0.0.0.31`. Can the PC `10.10.10.40` go online?", "تسمح القائمة 7 بـ `10.10.10.0 0.0.0.31`. هل يخرج الحاسوب `10.10.10.40` إلى الإنترنت؟"]
+    options: [["No, only .0 to .31 are translated", "لا، تُترجم من .0 إلى .31 فقط"], ["Yes, all of 10.10.10 is allowed", "نعم، كل 10.10.10 مسموح"]]
+    answer: 0
+    why: ["A wildcard of 31 covers 32 addresses.", "القناع المعكوس 31 يغطي 32 عنوانًا."]

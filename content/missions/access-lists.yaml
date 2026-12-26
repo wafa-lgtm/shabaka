@@ -1,0 +1,44 @@
+title: [The guard at the door, الحارس على الباب]
+goal: ["You decide which traffic may pass.", "تقرر ما يُسمح بمروره."]
+minutes: 9
+steps:
+  - title: [A guard with a list, حارس معه قائمة]
+    say: ["He reads from top to bottom and stops at the first line that fits. If nothing fits, the answer is **no**.", "يقرأ من الأعلى إلى الأسفل ويتوقف عند أول سطر مناسب. وإن لم يناسب شيء فالجواب **لا**."]
+    scene:
+      type: code
+      lines:
+        - { cmd: access-list 1 deny host 192.168.10.1, say: ["This one: stop", "هذا: توقف"] }
+        - { cmd: access-list 1 permit any, say: ["Everyone else: welcome", "البقية: أهلًا"] }
+        - { cmd: (deny any), say: ["Invisible last line", "سطر أخير غير مرئي"] }
+  - title: [Stop one PC, أوقف حاسوبًا واحدًا]
+    net: ["Net B wants to visit net A. Host B, `192.168.10.1`, must stay out.", "الشبكة B تريد زيارة الشبكة A. ويجب منع Host B وعنوانه `192.168.10.1`."]
+    start:
+      devices:
+        ServerA: { kind: server, at: [5, 0.850], config: "ip 192.168.1.1/24 192.168.1.254\nweb Net A" }
+        R1: { kind: router, at: [3.300, 0.850], config: "hostname R1\nint g0/0\nip address 192.168.10.254 255.255.255.0\nno shut\nint g0/1\nip address 192.168.1.254 255.255.255.0\nno shut" }
+        SW1: { kind: switch, at: [1.700, 0.850] }
+        HostB: { kind: pc, at: [0, 0], config: ip 192.168.10.1/24 192.168.10.254 }
+        HostC: { kind: pc, at: [0, 1.700], config: ip 192.168.10.2/24 192.168.10.254 }
+      cables: ["HostB SW1", "HostC SW1", "SW1 R1:g0/0", "R1:g0/1 ServerA"]
+    goals:
+      - { do: ["Write the list: deny host `192.168.10.1`, then permit any.", "اكتب القائمة: امنع `192.168.10.1` ثم اسمح للجميع."], on: R1, run: "access-list 1 deny host 192.168.10.1\naccess-list 1 permit any", check: { config: [R1, "^access-list 1 deny (host )?192.168.10.1\\n(.*\\n)?access-list 1 permit any"] }, tip: ["Two lines, both start with `access-list 1`.", "سطران يبدأ كلاهما بـ `access-list 1`."] }
+      - { do: ["Put the guard at the door: on `g0/0`, `ip access-group 1 in`.", "ضع الحارس على الباب: على `g0/0` اكتب `ip access-group 1 in`."], on: R1, run: "interface g0/0\nip access-group 1 in", check: { noping: HostB ServerA, ping: HostC ServerA } }
+    after: ["Swap the two lines and nobody would be stopped. Order is everything.", "لو بدّلت السطرين لما توقف أحد. الترتيب هو كل شيء."]
+    official: { title: Configure Commonly Used IP ACLs, url: "https://www.cisco.com/c/en/us/support/docs/ip/access-lists/26448-ACLsamples.html", text: ["This is “Deny a Select Host to Access the Network” from Cisco’s collection, with the same list.", "هذا مثال “Deny a Select Host to Access the Network” من مجموعة Cisco بالقائمة نفسها."] }
+  - title: [Stop one kind of traffic, أوقف نوعًا واحدًا]
+    net: ["Lists from 100 up can look at the door number too. Close Telnet, port 23, and leave the rest open.", "القوائم من 100 فأعلى تنظر إلى رقم الباب أيضًا. أغلق Telnet أي المنفذ 23 واترك الباقي."]
+    start:
+      devices:
+        Outside: { kind: pc, at: [0, 0.700], config: ip 192.168.10.1/24 192.168.10.254 }
+        R1: { kind: router, at: [2.200, 0.700], config: "hostname R1\nint g0/0\nip address 192.168.10.254 255.255.255.0\nno shut\nint g0/1\nip address 192.168.1.254 255.255.255.0\nno shut" }
+        Core: { kind: router, at: [4.400, 0.700], config: "hostname Core\nint g0/1\nip address 192.168.1.1 255.255.255.0\nno shut\nip route 0.0.0.0 0.0.0.0 192.168.1.254\nline vty 0 4\npassword cisco\nlogin\ntransport input telnet" }
+      cables: ["Outside R1:g0/0", "R1:g0/1 Core:g0/1"]
+    goals:
+      - { do: ["`access-list 102 deny tcp any any eq 23`, then `access-list 102 permit ip any any`.", "`access-list 102 deny tcp any any eq 23` ثم `access-list 102 permit ip any any`."], on: R1, run: "access-list 102 deny tcp any any eq 23\naccess-list 102 permit ip any any", check: { config: [R1, "^access-list 102 deny tcp any any eq (23|telnet)\\naccess-list 102 permit ip any any"] } }
+      - { do: ["On `g0/0`: `ip access-group 102 in`. Ping still works, Telnet does not.", "على `g0/0`: ‏`ip access-group 102 in`. يبقى ping يعمل ولا يعمل Telnet."], on: R1, run: "interface g0/0\nip access-group 102 in", check: { notelnet: Outside 192.168.1.1, ping: Outside 192.168.1.1 } }
+      - { do: ["Count the hits: `show access-lists`", "عدّ المرات: `show access-lists`"], on: R1, exec: show access-lists, check: { did: R1 show access-lists } }
+    official: { title: Configure Commonly Used IP ACLs, url: "https://www.cisco.com/c/en/us/support/docs/ip/access-lists/26448-ACLsamples.html", text: ["This is Cisco’s example “Deny Telnet Traffic (TCP, Port 23)”.", "هذا مثال Cisco بعنوان “Deny Telnet Traffic (TCP, Port 23)”."] }
+  - ask: ["A list has only one line: `access-list 1 deny host 10.0.0.5`. Who can pass?", "في القائمة سطر واحد: `access-list 1 deny host 10.0.0.5`. من يستطيع المرور؟"]
+    options: [["Nobody", "لا أحد"], ["Everyone except 10.0.0.5", "الجميع ما عدا 10.0.0.5"]]
+    answer: 0
+    why: ["The invisible last line says no to everyone. Add `permit any`.", "السطر الأخير غير المرئي يمنع الجميع. أضف `permit any`."]

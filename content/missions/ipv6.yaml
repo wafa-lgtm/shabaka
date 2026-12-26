@@ -1,0 +1,33 @@
+title: ["IPv6: never run out", "IPv6: عناوين لا تنفد"]
+goal: ["You can read and shorten an IPv6 address.", "تقرأ عنوان IPv6 وتختصره."]
+minutes: 5
+steps:
+  - title: [The world ran out, نفدت العناوين في العالم]
+    say: ["IPv4 has about 4.3 billion addresses. There are more phones, cars and lamps than that. IPv6 has enough for everything.", "في IPv4 نحو 4.3 مليار عنوان. الهواتف والسيارات والمصابيح أكثر من ذلك. أما IPv6 فيكفي كل شيء."]
+    scene: { type: photo, id: submarine }
+  - title: [Long, but you can shorten it, طويل لكن يمكن اختصاره]
+    scene: { type: ip6 }
+  - ask: ["Shorten `2001:0db8:0000:0000:0000:0000:0000:0001`", "اختصر `2001:0db8:0000:0000:0000:0000:0000:0001`"]
+    options: ["2001:db8::1", "2001:db8:1", "2001:db8::1::"]
+    answer: 0
+    why: ["`::` may appear only once.", "يجوز أن تظهر `::` مرة واحدة فقط."]
+  - match: [What kind is it?, ما نوعه؟]
+    pairs:
+      - ["2001:db8::10", ["For the internet", "للإنترنت"]]
+      - ["fe80::1", ["Only on this cable", "على هذا الكابل فقط"]]
+      - ["::1", ["This device itself", "هذا الجهاز نفسه"]]
+      - ["ff02::1", ["Everyone here", "كل من هنا"]]
+  - title: [On a Cisco router, على موجّه Cisco]
+    say: ["Our simulator speaks IPv4 only. Try these lines in Packet Tracer.", "محاكينا يعمل مع IPv4 فقط. جرّب هذه الأسطر في Packet Tracer."]
+    scene:
+      type: code
+      lines:
+        - { cmd: ipv6 unicast-routing, say: ["Turn IPv6 routing on", "تشغيل توجيه IPv6"] }
+        - { cmd: interface g0/0 }
+        - { cmd: "ipv6 address 2001:db8:1::1/64", say: ["Address and length", "العنوان والطول"] }
+        - { cmd: no shutdown }
+        - { cmd: "do ping 2001:db8:1::10", say: ["Test it", "اختبره"] }
+  - ask: ["Does IPv6 use broadcast?", "هل يستخدم IPv6 البث؟"]
+    options: [["No, it calls only the group it needs", "لا، ينادي المجموعة المطلوبة فقط"], ["Yes, just like IPv4", "نعم، مثل IPv4 تمامًا"]]
+    answer: 0
+    why: ["Groups are called multicast. Less noise for everyone.", "تسمى المجموعات multicast. ضجيج أقل للجميع."]

@@ -1,0 +1,39 @@
+title: [The mask, القناع]
+goal: ["You can read a mask and count the room for devices.", "تقرأ القناع وتحسب أماكن الأجهزة."]
+minutes: 7
+steps:
+  - title: [The mask draws the line, القناع يرسم الحد]
+    say: ["Slide it. Blue bits belong to the street, yellow bits to the house.", "حرّكه. البتات الزرقاء للشارع والصفراء للبيت."]
+    scene: { type: mask }
+  - title: ["Leave room for 126 devices", "اترك مكانًا لـ 126 جهازًا"]
+    say: ["Move the line until 126 devices fit.", "حرّك الحد حتى يتسع لـ 126 جهازًا."]
+    mask: 25
+    after: ["`/25` is the same as `255.255.255.128`.", "`/25` هو نفسه `255.255.255.128`."]
+  - title: ["Leave room for just 2", "اترك مكانًا لجهازين فقط"]
+    say: ["This is what you use between two routers.", "هذا ما تستخدمه بين موجّهين."]
+    mask: 30
+  - title: [Two addresses are taken, عنوانان محجوزان]
+    scene:
+      type: flips
+      items:
+        - { front: [First, الأول], back: ["The name of the network itself: `192.168.1.0`", "اسم الشبكة نفسها: `192.168.1.0`"] }
+        - { front: [Last, الأخير], back: ["The broadcast, for everyone: `192.168.1.255`", "البث إلى الجميع: `192.168.1.255`"] }
+  - match: [Same mask, two spellings, القناع نفسه بكتابتين]
+    pairs:
+      - ["/8", "255.0.0.0"]
+      - ["/16", "255.255.0.0"]
+      - ["/24", "255.255.255.0"]
+      - ["/30", "255.255.255.252"]
+  - title: [Different masks, big trouble, أقنعة مختلفة ومشكلة كبيرة]
+    net: ["Both addresses look fine. The mask of one PC is too small, so it thinks the other lives far away.", "العنوانان سليمان ظاهريًا. لكن قناع أحد الحاسوبين ضيّق، فيظن أن الآخر بعيد."]
+    start:
+      devices: { Hana: { kind: pc, at: [0, 0], config: ip 192.168.1.10/28 }, Karim: { kind: pc, at: [4, 0], config: ip 192.168.1.100/24 }, SW1: { kind: switch, at: [2, 0.8] } }
+      cables: [Hana SW1, Karim SW1]
+    goals:
+      - { do: ["Hana can ping Karim.", "تستطيع Hana إرسال ping إلى Karim."], on: Hana, run: ip 192.168.1.10/24, check: { ping: Hana Karim }, tip: ["Open Hana and compare the mask with Karim’s.", "افتح Hana وقارن القناع بقناع Karim."] }
+  - title: [Are they neighbours?, هل هما جاران؟]
+    ask: ["Device A is `172.16.17.30/20` and device B is `172.16.28.15/20`. Same network?", "الجهاز A عنوانه `172.16.17.30/20` والجهاز B عنوانه `172.16.28.15/20`. هل هما في الشبكة نفسها؟"]
+    options: [["Yes, both are in 172.16.16.0", "نعم، كلاهما في 172.16.16.0"], ["No, 17 and 28 differ", "لا، لأن 17 و28 مختلفان"]]
+    answer: 0
+    why: ["With `/20` the third number goes in steps of 16. Both 17 and 28 lie between 16 and 31.", "مع `/20` يتحرك الرقم الثالث بخطوات من 16. و17 و28 كلاهما بين 16 و31."]
+    official: { title: IP Addressing and Subnetting for New Users, url: "https://www.cisco.com/c/en/us/support/docs/ip/routing-information-protocol-rip/13788-3.html", text: ["This is Sample Exercise 1 in Cisco’s guide. The guide shows the sum in binary.", "هذا هو التمرين 1 في دليل Cisco. يعرض الدليل الحساب بالنظام الثنائي."] }

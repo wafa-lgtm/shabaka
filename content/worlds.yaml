@@ -1,0 +1,41 @@
+# The map. Missions appear in this order.
+- id: home
+  color: "#ff4f64"
+  name: [Home, البيت]
+  about: ["Two computers, one cable. The smallest network in the world.", "حاسوبان وكابل واحد. أصغر شبكة في العالم."]
+  missions: [first-cable, meet-the-crew, inside-a-packet]
+- id: floor
+  color: "#17b26a"
+  name: [The office floor, طابق المكتب]
+  about: ["Many computers share one switch, and learn who is who.", "حواسيب كثيرة تتشارك مبدّلًا واحدًا وتتعرف إلى بعضها."]
+  missions: [the-switch, who-has-this-address, cables-and-plugs]
+- id: street
+  color: "#2f7bff"
+  name: [Address street, شارع العناوين]
+  about: ["IP addresses, masks, and cutting one network into many.", "عناوين IP والأقنعة وتقسيم شبكة واحدة إلى شبكات."]
+  missions: [ip-addresses, the-mask, cut-the-cake, right-size, ipv6]
+- id: desk
+  color: "#8a5cff"
+  name: [The control desk, مكتب التحكم]
+  about: ["Talk to a Cisco device with commands, and lock its doors.", "تحدّث إلى جهاز Cisco بالأوامر وأقفل أبوابه."]
+  missions: [first-commands, first-setup, secure-login]
+- id: tower
+  color: "#ff8a3d"
+  name: [The office tower, برج المكاتب]
+  about: ["Split one switch into teams, and survive a cut cable.", "قسّم مبدّلًا واحدًا إلى فرق، وتجاوز انقطاع كابل."]
+  missions: [vlans, trunks, spanning-tree]
+- id: city
+  color: "#0fa3b1"
+  name: [The city, المدينة]
+  about: ["Routers connect networks and find the way between them.", "الموجّهات تصل الشبكات وتجد الطريق بينها."]
+  missions: [the-gateway, static-routes, between-vlans, ospf]
+- id: internet
+  color: "#e0389a"
+  name: [The internet, الإنترنت]
+  about: ["Addresses by themselves, names, public addresses and guards.", "عناوين تلقائية وأسماء وعناوين عامة وحراسة."]
+  missions: [dhcp, names-and-pages, nat, access-lists]
+- id: job
+  color: "#d99a00"
+  name: [The job, العمل]
+  about: ["Guard the ports, plan the Wi-Fi, find faults, then build a whole company.", "احمِ المنافذ وخطط Wi-Fi واعثر على الأعطال، ثم ابنِ شركة كاملة."]
+  missions: [port-security, wifi, find-the-fault, company-network, get-paid]

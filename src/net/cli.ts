@@ -283,6 +283,8 @@ export class Cli {
   sel: string[] = [];
   range = false;
   left = false;
+  /** The command that ran last, in its full form. */
+  last = '';
   /** The session on another device, after ssh or telnet. */
   far?: Cli;
   private question?: { text: string; hide: boolean; then(answer: string): string | void };
@@ -346,6 +348,7 @@ export class Cli {
 
   private rows(mode = this.mode) { const k = this.d.kind; return COMMANDS.filter((r) => r.modes.includes(mode) && (!r.only || r.only === k)); }
   exec(raw: string): Result {
+    this.last = '';
     if (this.question) { const q = this.question; this.question = undefined; const out = q.then(raw.trim()) ?? ''; this.net.touch(); return { out }; }
     if (this.far) { const r = this.far.exec(raw); if (this.far.left) { this.far = undefined; return { out: 'Connection closed.' }; } return r; }
     if (!raw.trim() || raw.trim().startsWith('!')) return { out: '' };
@@ -360,6 +363,7 @@ export class Cli {
       if (!('error' in up) || (m.error === 'invalid' && up.at > m.at)) m = up;
     }
     if ('error' in m) return this.explain(m, input);
+    this.last = m.row.path;
     const out = m.row.run(this, m.args) ?? '';
     if (back) this.mode = back;
     if (!/^(ping|show|traceroute|ssh|telnet)/.test(m.row.path)) this.net.touch();
@@ -498,6 +502,7 @@ function shell(c: Cli, raw: string): Result {
   const [name, ...a] = raw.split(/\s+/);
   const cmd = SHELL[name.toLowerCase()] ?? (name === '?' ? SHELL.help : name === 'http' ? SHELL.web : name === 'traceroute' ? SHELL.tracert : undefined);
   if (!cmd) return { out: `'${name}' is not recognized as a command. Type help to see the list.`, tip: 'error' in match(COMMANDS.filter((r) => r.modes.includes('user') || r.modes.includes('exec')), raw) ? undefined : ['This is a PC. That command belongs on a router or switch.', 'هذا حاسوب. هذا الأمر يعمل على موجّه أو مبدّل.'] };
+  c.last = raw.toLowerCase();
   const out = cmd.run(c, a, raw);
   c.net.touch();
   return { out };

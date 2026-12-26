@@ -1,0 +1,26 @@
+{
+  "name": "shabaka",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Learn networking by building networks: short missions, a simulator in the page, English and Arabic.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "node --no-warnings tools/test-net.mjs && node --no-warnings tools/check-content.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/baloo-bhaijaan-2": "^6.0.0",
+    "@fontsource-variable/jetbrains-mono": "^6.0.0",
+    "@fontsource-variable/rubik": "^6.0.0",
+    "@preact/signals": "^2.12.0",
+    "preact": "^11.3.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "yaml": "^2.9.1"
+  }
+}

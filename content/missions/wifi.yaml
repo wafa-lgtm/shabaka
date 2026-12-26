@@ -1,0 +1,28 @@
+title: [Wi-Fi without tears, شبكة Wi-Fi بلا دموع]
+goal: ["You place access points and choose their channels.", "تضع نقاط الوصول وتختار قنواتها."]
+minutes: 6
+steps:
+  - title: [An access point is a switch with antennas, نقطة الوصول مبدّل بهوائيات]
+    say: ["It hangs from the ceiling and turns cable into radio. It also gets its power through the cable: **PoE**.", "تُعلّق في السقف وتحوّل الكابل إلى موجات. وتأخذ الكهرباء من الكابل نفسه: **PoE**."]
+    scene: { type: photo, id: ap }
+  - title: [Neighbours must not shout together, يجب ألا يتكلم الجيران معًا]
+    say: ["On 2.4 GHz the channels overlap. Move the three until none touch.", "في 2.4 غيغاهرتز تتداخل القنوات. حرّك الثلاث حتى لا تتلامس."]
+    scene: { type: wifi }
+  - match: [Which band?, أي نطاق؟]
+    pairs:
+      - ["2.4 GHz", ["Goes far, slow, crowded", "يصل بعيدًا وبطيء ومزدحم"]]
+      - ["5 GHz", ["Fast, shorter reach", "سريع ومداه أقصر"]]
+      - ["6 GHz", ["Newest, very fast, one room", "الأحدث، سريع جدًا، لغرفة واحدة"]]
+  - ask: ["Which protection do you choose today?", "أي حماية تختار اليوم؟"]
+    options: [WPA3, WEP, ["None, with a hidden name", "بلا حماية مع إخفاء الاسم"]]
+    answer: 0
+    why: ["WPA2 is fine for older devices. WEP can be broken in minutes.", "WPA2 مقبول للأجهزة القديمة. أما WEP فيُكسر في دقائق."]
+  - title: [Guests get their own network, للضيوف شبكتهم]
+    say: ["Two Wi-Fi names, two VLANs. Guests see the internet, never your files. You already know how to build this!", "اسمان لـ Wi-Fi وشبكتا VLAN. يرى الضيوف الإنترنت لا ملفاتك. أنت تعرف كيف تبني هذا!"]
+    scene:
+      type: cast
+      items:
+        - { kind: pc, name: Office, note: ["VLAN 10: files and printers", "VLAN 10: الملفات والطابعات"] }
+        - { kind: pc, name: Guests, note: ["VLAN 50: internet only", "VLAN 50: الإنترنت فقط"] }
+  - order: [Plan the Wi-Fi of a café, خطط Wi-Fi لمقهى]
+    items: [["Walk around and measure the signal", "تجوّل وقِس الإشارة"], ["Choose the places for the access points", "اختر أماكن نقاط الوصول"], ["Pull a cable to each place", "مدّ كابلًا إلى كل مكان"], ["Set names, passwords and channels", "اضبط الأسماء وكلمات المرور والقنوات"], ["Walk around again and test", "تجوّل مرة أخرى واختبر"]]

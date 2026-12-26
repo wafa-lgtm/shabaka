@@ -1,0 +1,39 @@
+title: [The right size, الحجم المناسب]
+goal: ["You give each team just enough addresses.", "تعطي كل فريق ما يكفيه من العناوين."]
+minutes: 6
+steps:
+  - title: [Not every piece must be equal, ليس ضروريًا أن تتساوى القطع]
+    say: ["Two routers need 2 addresses. Giving them 30 is a waste. Using different sizes is called **VLSM**.", "موجّهان يحتاجان إلى عنوانين. إعطاؤهما 30 هدر. استخدام أحجام مختلفة يسمى **VLSM**."]
+    scene:
+      type: cast
+      items:
+        - { kind: router, name: [Two routers, موجّهان], note: ["need 2 addresses", "يحتاجان إلى عنوانين"] }
+        - { kind: pc, name: [Sales team, فريق المبيعات], note: ["needs 28", "يحتاج إلى 28"] }
+        - { kind: server, name: [Servers, الخوادم], note: ["need 7", "تحتاج إلى 7"] }
+  - match: ["Pick the smallest mask that fits", "اختر أصغر قناع يكفي"]
+    pairs:
+      - [["2 devices", "جهازان"], "/30"]
+      - [["7 devices", "7 أجهزة"], "/28"]
+      - [["28 devices", "28 جهازًا"], "/27"]
+      - [["60 devices", "60 جهازًا"], "/26"]
+    after: ["7 devices do not fit in a `/29`: it has only 6 places.", "7 أجهزة لا تتسع لها `/29` لأن فيها 6 أماكن فقط."]
+  - order: ["Hand out addresses. Biggest team first!", "وزّع العناوين. الفريق الأكبر أولًا!"]
+    items: [["28 devices → 192.168.5.0/27", "28 جهازًا ← ‎192.168.5.0/27"], ["28 more devices → 192.168.5.32/27", "28 جهازًا أخرى ← ‎192.168.5.32/27"], ["14 devices → 192.168.5.64/28", "14 جهازًا ← ‎192.168.5.64/28"], ["7 devices → 192.168.5.80/28", "7 أجهزة ← ‎192.168.5.80/28"], ["2 routers → 192.168.5.96/30", "موجّهان ← ‎192.168.5.96/30"]]
+    after: ["The rest, from 100 to 255, is still free.", "والباقي من 100 إلى 255 ما زال حرًا."]
+    official: { title: IP Addressing and Subnetting for New Users, url: "https://www.cisco.com/c/en/us/support/docs/ip/routing-information-protocol-rip/13788-3.html", text: ["This plan is the “VLSM Example” in Cisco’s guide.", "هذه الخطة هي «VLSM Example» في دليل Cisco."] }
+  - title: [Connect two routers with a tiny network, صِل موجّهين بشبكة صغيرة]
+    net: ["Use `192.168.5.96/30` between them.", "استخدم `192.168.5.96/30` بينهما."]
+    start:
+      devices: { R1: { kind: router, at: [0, 0.6], config: hostname R1 }, R2: { kind: router, at: [4, 0.6], config: "hostname R2\nint g0/0\nip address 192.168.5.98 255.255.255.252\nno shut" } }
+      cables: ["R1:g0/0 R2:g0/0"]
+    goals:
+      - do: ["R1 port G0/0 gets `192.168.5.97` with mask `255.255.255.252`, and is switched on.", "المنفذ G0/0 في R1 يأخذ `192.168.5.97` بالقناع `255.255.255.252` ويُشغَّل."]
+        on: R1
+        run: "interface g0/0\nip address 192.168.5.97 255.255.255.252\nno shutdown"
+        check: { ip: R1 192.168.5.97/30, up: R1 g0/0 }
+        tip: ["New to commands? Press **Do it for me** and read along. The next place on the map explains them.", "الأوامر جديدة عليك؟ اضغط **نفّذها عني** واقرأ. المكان التالي في الخريطة يشرحها."]
+      - { do: ["R1 can ping R2.", "يستطيع R1 إرسال ping إلى R2."], on: R1, exec: ping 192.168.5.98, check: { did: R1 ping } }
+  - ask: ["How many devices fit in a `/29`?", "كم جهازًا تتسع له شبكة `/29`؟"]
+    options: ["6", "8", "14"]
+    answer: 0
+    why: ["8 addresses, minus the network and the broadcast.", "8 عناوين ناقص عنوان الشبكة وعنوان البث."]

@@ -1,0 +1,39 @@
+title: [Find the fault, اعثر على العطل]
+goal: ["You search for a fault in order, not by luck.", "تبحث عن العطل بترتيب لا بالحظ."]
+minutes: 9
+steps:
+  - title: [Calm people fix faster, الهادئ يصلح أسرع]
+    say: ["Start at the cable and climb. Never change two things at once.", "ابدأ من الكابل واصعد. لا تغيّر شيئين معًا أبدًا."]
+    scene:
+      type: code
+      lines:
+        - { cmd: "1 cable", say: ["Is the light on?", "هل الضوء يعمل؟"] }
+        - { cmd: "2 address", say: ["`ipconfig`: IP, mask, gateway", "`ipconfig`: العنوان والقناع والبوابة"] }
+        - { cmd: "3 gateway", say: ["Can you ping it?", "هل يرد على ping؟"] }
+        - { cmd: "4 far away", say: ["`tracert`: where does it stop?", "`tracert`: أين يتوقف؟"] }
+        - { cmd: "5 name", say: ["Does it work by number?", "هل يعمل بالرقم؟"] }
+  - title: ["“The internet is down!”", "«الإنترنت مقطوع!»"]
+    net: ["Three faults hide on the way to the website. Start at Dana’s PC and climb.", "ثلاثة أعطال مخفية في الطريق إلى الموقع. ابدأ من حاسوب Dana واصعد."]
+    start:
+      devices:
+        Dana: { kind: pc, at: [0, 0.800], config: "ip 192.168.1.10/24 192.168.1.254\ndns 198.51.100.53" }
+        SW1: { kind: switch, at: [1.500, 0.800], config: hostname SW1 }
+        R1: { kind: router, at: [3, 0.800], config: "hostname R1\nint g0/0\nip address 192.168.1.1 255.255.255.0\nno shut\nint g0/1\nip address 203.0.113.2 255.255.255.252\nip route 0.0.0.0 0.0.0.0 203.0.113.1" }
+        ISP: { kind: router, at: [4.500, 0.800], config: "hostname ISP\nint g0/1\nip address 203.0.113.1 255.255.255.252\nno shut\nint g0/0\nip address 198.51.100.1 255.255.255.0\nno shut" }
+        Web: { kind: server, at: [6, 0.800], config: "ip 198.51.100.53/24 198.51.100.1\nweb News\ndns add news.test 198.51.100.53" }
+      cables: ["Dana SW1:fa0/1", "SW1:g0/1 R1:g0/0", "R1:g0/1 ISP:g0/1", "ISP:g0/0 Web"]
+    goals:
+      - { do: ["Dana reaches the router at `192.168.1.1` **and** uses it as gateway.", "تصل Dana إلى الموجّه `192.168.1.1` **و**تستخدمه كبوابة."], on: Dana, run: ip 192.168.1.10/24 192.168.1.1, check: { gateway: Dana 192.168.1.1 }, tip: ["Look at her gateway. Does it exist?", "انظر إلى بوابتها. هل هي موجودة؟"] }
+      - { do: ["R1 reaches the provider at `203.0.113.1`.", "يصل R1 إلى المزوّد `203.0.113.1`."], on: R1, run: "interface g0/1\nno shutdown", check: { up: R1 g0/1 }, tip: ["`show ip interface brief` tells you which port sleeps.", "يخبرك `show ip interface brief` أي منفذ نائم."] }
+      - { do: ["The answers find the way back to Dana. Look at the routes of ISP.", "تجد الردود طريقها إلى Dana. انظر إلى مسارات ISP."], on: ISP, run: ip route 192.168.1.0 255.255.255.0 203.0.113.2, check: { web: Dana news.test }, tip: ["In real life NAT on R1 does this job. Here a route is enough: `ip route 192.168.1.0 255.255.255.0 203.0.113.2`", "في الواقع يقوم NAT في R1 بهذا العمل. هنا يكفي مسار: `ip route 192.168.1.0 255.255.255.0 203.0.113.2`"] }
+  - ask: ["Everyone on one floor is offline. Other floors work. Where do you look first?", "كل من في طابق واحد بلا اتصال والطوابق الأخرى تعمل. أين تنظر أولًا؟"]
+    options: [["The switch of that floor and its uplink", "مبدّل ذلك الطابق ووصلته"], ["Each PC, one by one", "كل حاسوب على حدة"], ["The website", "الموقع"]]
+    answer: 0
+    why: ["Ask: what do all the broken ones share?", "اسأل: ما الشيء المشترك بين كل المتعطلين؟"]
+  - ask: ["You fixed it. What is the last step?", "أصلحته. ما الخطوة الأخيرة؟"]
+    options: [["Save, and write down what it was", "احفظ ودوّن ما كان السبب"], ["Restart everything", "أعد تشغيل كل شيء"], ["Leave quickly", "غادر بسرعة"]]
+    answer: 0
+    why: ["The note is gold when it happens again.", "هذه الملاحظة ثمينة حين يتكرر العطل."]
+  - title: [Go to the repair shop, اذهب إلى ورشة الإصلاح]
+    say: ["Broken networks wait for you in **Practice**. This is the skill companies pay for.", "شبكات معطّلة تنتظرك في **تدريب**. هذه هي المهارة التي تدفع الشركات مقابلها."]
+    scene: { type: courier, text: ["Every fault you find makes the next one easier.", "كل عطل تجده يجعل التالي أسهل."] }

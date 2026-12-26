@@ -1,0 +1,39 @@
+title: [The switch learns, المبدّل يتعلم]
+goal: ["You connect an office and watch the switch remember.", "توصّل مكتبًا وتشاهد المبدّل وهو يتذكر."]
+minutes: 7
+steps:
+  - title: [Three PCs, one switch, ثلاثة حواسيب ومبدّل واحد]
+    net: ["Connect every PC to the switch. Any free port will do.", "وصّل كل حاسوب بالمبدّل. أي منفذ فارغ يصلح."]
+    start:
+      devices:
+        Ali: { kind: pc, at: [0, 0], config: ip 10.0.0.1/24 }
+        Mona: { kind: pc, at: [2, 0], config: ip 10.0.0.2/24 }
+        Omar: { kind: pc, at: [4, 0], config: ip 10.0.0.3/24 }
+        SW1: { kind: switch, at: [2, 1.5] }
+    goals:
+      - { do: [Ali is connected to SW1., Ali موصول بـ SW1.], run: cable Ali SW1, check: { cable: Ali SW1 }, tip: ["Cable, then Ali, then SW1.", "كابل ثم Ali ثم SW1."] }
+      - { do: [Mona is connected to SW1., Mona موصول بـ SW1.], run: cable Mona SW1, check: { cable: Mona SW1 } }
+      - { do: [Omar is connected to SW1., Omar موصول بـ SW1.], run: cable Omar SW1, check: { cable: Omar SW1 } }
+  - title: ["At first, it shouts", "في البداية ينادي الجميع"]
+    watch: ["A new switch knows nobody. Watch who gets the first message.", "المبدّل الجديد لا يعرف أحدًا. انظر من تصله الرسالة الأولى."]
+    send: Ali Mona
+    start: keep
+    after: ["The first question went to **everybody**. The next ones went only to Mona. The switch learned!", "السؤال الأول ذهب إلى **الجميع**. ثم ذهب الباقي إلى Mona فقط. لقد تعلّم المبدّل!"]
+  - title: [Read its memory, اقرأ ذاكرته]
+    net: ["The switch writes down which MAC address sits behind which port.", "يكتب المبدّل أي عنوان MAC يقع خلف أي منفذ."]
+    start: keep
+    goals:
+      - { do: ["Ping from Omar to Ali, so the switch meets Omar too.", "أرسل ping من Omar إلى Ali ليتعرف المبدّل إلى Omar أيضًا."], on: Omar, run: ping 10.0.0.1, check: { did: Omar ping 10.0.0.1 } }
+      - { do: ["Tap SW1. Type `enable`, then `show mac address-table`.", "اضغط SW1. اكتب `enable` ثم `show mac address-table`."], on: SW1, exec: "show mac address-table", check: { did: SW1 show mac address-table }, tip: ["Two lines: first enable, then the show command.", "سطران: أولًا enable ثم أمر show."] }
+    pt:
+      - ["Place a 2960 and three PCs with the same addresses.", "ضع 2960 وثلاثة حواسيب بالعناوين نفسها."]
+      - ["Ping, then open the switch, CLI tab, press Enter.", "أرسل ping ثم افتح المبدّل وتبويب CLI واضغط Enter."]
+      - ["Type `enable` and `show mac address-table`.", "اكتب `enable` ثم `show mac address-table`."]
+  - ask: ["How does a switch learn where a PC is?", "كيف يعرف المبدّل مكان الحاسوب؟"]
+    options: [["It reads the sender of each frame that comes in", "يقرأ مرسل كل إطار يدخل إليه"], ["You type every address by hand", "تكتب كل عنوان بيدك"], ["It asks the internet", "يسأل الإنترنت"]]
+    answer: 0
+    why: ["Sender and port, written down automatically.", "المرسل والمنفذ يُسجَّلان تلقائيًا."]
+  - ask: ["A frame arrives for an address the switch does not know. It…", "وصل إطار إلى عنوان لا يعرفه المبدّل. ماذا يفعل؟"]
+    options: [["sends it out of every other port", "يرسله من كل المنافذ الأخرى"], ["throws it away", "يرميه"], ["sends it back", "يعيده"]]
+    answer: 0
+    why: ["This is called flooding.", "يسمى هذا الإغراق (flooding)."]

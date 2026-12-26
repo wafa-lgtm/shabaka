@@ -1,0 +1,33 @@
+title: [Your first commands, أوامرك الأولى]
+goal: ["You move through the command line and look around.", "تتنقل في سطر الأوامر وتستكشف."]
+minutes: 7
+steps:
+  - title: [No screen and no mouse, بلا شاشة ولا فأرة]
+    say: ["You plug a **console cable** from your laptop into the device and type. The system inside is called Cisco IOS.", "توصّل **كابل console** من حاسوبك إلى الجهاز وتكتب. النظام داخله اسمه Cisco IOS."]
+    scene: { type: photo, id: console }
+  - title: [Walk through the doors, امشِ عبر الأبواب]
+    say: ["Every room allows different commands. The end of the line tells you where you are.", "كل غرفة تسمح بأوامر مختلفة. ونهاية السطر تخبرك أين أنت."]
+    scene: { type: stairs }
+  - title: [Now you, دورك الآن]
+    net: ["Tap R1 and type. You may shorten words: `en` works like `enable`.", "اضغط R1 واكتب. يمكنك الاختصار: `en` تعمل مثل `enable`."]
+    start:
+      devices: { R1: { kind: router, at: [0, 0.6], config: "hostname R1\nint g0/0\nip address 10.1.1.1 255.255.255.0\nno shut" }, PC1: { kind: pc, at: [3.500, 0.6], config: ip 10.1.1.10/24 10.1.1.1 } }
+      cables: ["R1:g0/0 PC1"]
+    goals:
+      - { do: ["Go to the office: `enable`", "ادخل المكتب: `enable`"], on: R1, exec: show version, check: { did: R1 }, tip: ["Type `enable` and press Enter.", "اكتب `enable` واضغط Enter."] }
+      - { do: ["See all ports in short: `show ip interface brief`", "شاهد كل المنافذ باختصار: `show ip interface brief`"], on: R1, exec: show ip interface brief, check: { did: R1 show ip interface brief }, tip: ["The most used command of all. Short form: `sh ip int br`.", "أكثر الأوامر استخدامًا. مختصره: `sh ip int br`."] }
+      - { do: ["Read the whole recipe: `show running-config`", "اقرأ الإعداد كاملًا: `show running-config`"], on: R1, exec: show running-config, check: { did: R1 show running-config } }
+    after: ["You did not change anything. Looking is always safe.", "لم تغيّر شيئًا. النظر آمن دائمًا."]
+  - title: [Three helpers, ثلاثة مساعدين]
+    scene:
+      type: flips
+      items:
+        - { front: "?", back: ["Shows what you can type next.", "يعرض ما يمكنك كتابته بعدها."] }
+        - { front: Tab, back: ["Finishes the word for you.", "يكمل الكلمة عنك."] }
+        - { front: "↑", back: ["Brings back the last command.", "يعيد الأمر السابق."] }
+  - order: ["From the front door to one port", "من الباب الأمامي إلى منفذ واحد"]
+    items: [enable, configure terminal, interface g0/0, no shutdown]
+  - ask: ["The line shows `R1(config)#`. Where are you?", "يظهر السطر `R1(config)#`. أين أنت؟"]
+    options: [["In the workshop: changes touch the whole device", "في الورشة: التغيير يشمل الجهاز كله"], ["At the front door: look only", "عند الباب الأمامي: نظر فقط"], ["Inside one port", "داخل منفذ واحد"]]
+    answer: 0
+    why: ["`>` look, `#` office, `(config)#` workshop, `(config-if)#` one port.", "`>` للنظر و`#` للمكتب و`(config)#` للورشة و`(config-if)#` لمنفذ واحد."]

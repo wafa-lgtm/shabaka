@@ -1,0 +1,47 @@
+title: [When cables make a circle, عندما تصنع الكابلات دائرة]
+goal: ["You see why loops are dangerous and who prevents them.", "ترى لماذا الحلقات خطيرة ومن يمنعها."]
+minutes: 8
+steps:
+  - title: [One extra cable, for safety, كابل إضافي للأمان]
+    say: ["Three switches in a circle. If one cable breaks, the others still work. But a circle hides a danger.", "ثلاثة مبدّلات في دائرة. إن انقطع كابل يعمل الباقي. لكن الدائرة تخفي خطرًا."]
+    scene:
+      type: board
+      net: &ring
+        devices:
+          S1: { kind: switch, at: [2.500, 0], config: hostname S1 }
+          S2: { kind: switch, at: [1, 1.800], config: hostname S2 }
+          S3: { kind: switch, at: [4, 1.800], config: hostname S3 }
+          A: { kind: pc, at: [-0.500, 1.800], config: ip 10.0.0.1/24 }
+          B: { kind: pc, at: [5.500, 1.800], config: ip 10.0.0.2/24 }
+        cables: ["S1:g0/1 S2:g0/1", "S1:g0/2 S3:g0/1", "S2:g0/2 S3:g0/2", "A S2:fa0/1", "B S3:fa0/1"]
+  - title: [Cause a storm!, اصنع عاصفة!]
+    net: ["In real life this stops a whole company. Here it is allowed.", "في الواقع هذا يوقف شركة كاملة. هنا مسموح."]
+    start: *ring
+    goals:
+      - { do: ["Switch spanning tree off on S1: `no spanning-tree vlan 1`", "أوقف الشجرة الممتدة في S1: `no spanning-tree vlan 1`"], on: S1, run: no spanning-tree vlan 1, check: { did: S1 no spanning-tree } }
+      - { do: ["The same on S2 and S3.", "الشيء نفسه في S2 وS3."], on: S2, run: no spanning-tree vlan 1, check: { did: S2 no spanning-tree } }
+      - { do: ["And S3.", "ثم S3."], on: S3, run: no spanning-tree vlan 1, check: { did: S3 no spanning-tree } }
+      - { do: ["Ping an address nobody has, from A: `ping 10.0.0.99`", "أرسل من A ping إلى عنوان لا يملكه أحد: `ping 10.0.0.99`"], on: A, run: ping 10.0.0.99, check: { did: A ping 10.0.0.99 } }
+    after: ["The question runs in circles for ever and gets copied at every turn. That is a **broadcast storm**.", "يدور السؤال بلا نهاية ويتضاعف في كل دورة. هذه **عاصفة بث**."]
+  - title: [Spanning tree blocks one door, الشجرة الممتدة تغلق بابًا]
+    say: ["The switches choose a boss, the **root**. Then they close the one link that would make a circle. Look for the orange dot.", "تختار المبدّلات قائدًا هو **الجذر** (root). ثم تغلق الرابط الذي يصنع الدائرة. ابحث عن النقطة البرتقالية."]
+    scene: { type: board, net: *ring }
+    official: { title: Configure and Understand STP on Catalyst Switches, url: "https://www.cisco.com/c/en/us/support/docs/lan-switching/spanning-tree-protocol/5234-5.html", text: ["Cisco’s guide explains how the root is chosen and how to set it.", "يشرح دليل Cisco كيف يُختار الجذر وكيف تحدده."] }
+  - title: [Choose the boss yourself, اختر القائد بنفسك]
+    net: ["Without help, an old weak switch may become root. Make S1 the root.", "من دون تدخل قد يصبح مبدّل قديم ضعيف هو الجذر. اجعل S1 الجذر."]
+    start:
+      devices:
+        S1: { kind: switch, at: [2.500, 0], config: "hostname S1" }
+        S2: { kind: switch, at: [1, 1.800], config: "hostname S2\nspanning-tree vlan 1 priority 28672" }
+        S3: { kind: switch, at: [4, 1.800], config: hostname S3 }
+        A: { kind: pc, at: [-0.500, 1.800], config: ip 10.0.0.1/24 }
+        B: { kind: pc, at: [5.500, 1.800], config: ip 10.0.0.2/24 }
+      cables: ["S1:g0/1 S2:g0/1", "S1:g0/2 S3:g0/1", "S2:g0/2 S3:g0/2", "A S2:fa0/1", "B S3:fa0/1"]
+    goals:
+      - { do: ["S1 becomes the root of VLAN 1.", "يصبح S1 جذر VLAN 1."], on: S1, run: spanning-tree vlan 1 root primary, check: { root: S1 1 }, tip: ["`spanning-tree vlan 1 root primary`", "`spanning-tree vlan 1 root primary`"] }
+      - { do: ["Now cut the cable between S1 and S2: tap it, then unplug.", "اقطع الآن الكابل بين S1 وS2: اضغطه ثم افصله."], run: uncable S1 S2, check: { nocable: S1 S2 }, tip: ["The closed door opens and the ping still arrives.", "ينفتح الباب المغلق وتصل الرسالة رغم ذلك."] }
+      - { do: ["A still reaches B.", "ما زال A يصل إلى B."], on: A, run: ping 10.0.0.2, check: { did: A ping 10.0.0.2, ping: A B } }
+  - ask: ["Which switch becomes root?", "أي مبدّل يصبح الجذر؟"]
+    options: [["The one with the lowest priority number", "صاحب أصغر رقم أولوية"], ["The most expensive one", "الأغلى ثمنًا"], ["The one with the most ports", "صاحب أكبر عدد من المنافذ"]]
+    answer: 0
+    why: ["If the numbers are equal, the lowest MAC address wins.", "وإن تساوت الأرقام يفوز أصغر عنوان MAC."]

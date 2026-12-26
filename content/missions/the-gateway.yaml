@@ -1,0 +1,36 @@
+title: [The way out, طريق الخروج]
+goal: ["You connect two networks with one router.", "تصل شبكتين بموجّه واحد."]
+minutes: 7
+steps:
+  - title: [The door of the street, باب الشارع]
+    say: ["Neighbours talk directly. For everybody else, a PC hands the packet to its **default gateway**: the router.", "الجيران يتحدثون مباشرة. ولغيرهم يسلّم الحاسوب الحزمة إلى **البوابة الافتراضية**: الموجّه."]
+    scene: { type: courier, text: ["No gateway? Then I cannot leave the street.", "بلا بوابة؟ إذن لا أستطيع مغادرة الشارع."] }
+  - title: [Open the road between two offices, افتح الطريق بين مكتبين]
+    net: ["The router has two ports, one foot in each network.", "للموجّه منفذان، قدم في كل شبكة."]
+    start:
+      devices:
+        Nour: { kind: pc, at: [0, 0.600], config: ip 192.168.1.10/24 }
+        R1: { kind: router, at: [2.200, 0.600], config: hostname R1 }
+        Zaid: { kind: pc, at: [4.400, 0.600], config: ip 192.168.2.10/24 192.168.2.1 }
+      cables: ["Nour R1:g0/0", "R1:g0/1 Zaid"]
+    goals:
+      - { do: ["R1 `g0/0` gets `192.168.1.1`, mask `255.255.255.0`, and is on.", "يأخذ `g0/0` في R1 العنوان `192.168.1.1` بالقناع `255.255.255.0` ويُشغَّل."], on: R1, run: "interface g0/0\nip address 192.168.1.1 255.255.255.0\nno shutdown", check: { ip: R1 192.168.1.1/24, up: R1 g0/0 } }
+      - { do: ["R1 `g0/1` gets `192.168.2.1`, and is on.", "يأخذ `g0/1` في R1 العنوان `192.168.2.1` ويُشغَّل."], on: R1, run: "interface g0/1\nip address 192.168.2.1 255.255.255.0\nno shutdown", check: { ip: R1 192.168.2.1/24, up: R1 g0/1 } }
+      - { do: ["Tell Nour the way out: gateway `192.168.1.1`.", "أخبر Nour بطريق الخروج: البوابة `192.168.1.1`."], on: Nour, run: ip 192.168.1.10/24 192.168.1.1, check: { gateway: Nour 192.168.1.1 }, tip: ["Tap Nour and fill in Default gateway.", "اضغط Nour واملأ البوابة الافتراضية."] }
+      - { do: ["Nour pings Zaid.", "يرسل Nour رسالة ping إلى Zaid."], on: Nour, run: ping 192.168.2.10, check: { did: Nour ping 192.168.2.10, ping: Nour Zaid } }
+    pt:
+      - ["Two PCs, one 2911. The commands are the same.", "حاسوبان وموجّه 2911. الأوامر نفسها."]
+  - title: [Same letter, new envelope, الرسالة نفسها بمغلف جديد]
+    watch: ["Go step by step and read the note under the picture. MAC changes at the router. IP stays.", "تقدّم خطوة خطوة واقرأ السطر أسفل الصورة. يتغير MAC عند الموجّه ويبقى IP."]
+    send: Nour Zaid
+    start: keep
+  - title: [The router’s map, خريطة الموجّه]
+    net: ["A router knows every network it touches.", "يعرف الموجّه كل شبكة يلمسها."]
+    start: keep
+    goals:
+      - { do: ["Look at it: `show ip route`", "شاهدها: `show ip route`"], on: R1, exec: show ip route, check: { did: R1 show ip route } }
+    after: ["**C** means directly connected. No command was needed.", "الحرف **C** يعني متصلة مباشرة. لم تحتج إلى أي أمر."]
+  - ask: ["A PC reaches its neighbours but not the internet. What do you check first?", "حاسوب يصل إلى جيرانه لكن لا يصل إلى الإنترنت. ماذا تفحص أولًا؟"]
+    options: [["The default gateway", "البوابة الافتراضية"], ["The keyboard", "لوحة المفاتيح"], ["The MAC address", "عنوان MAC"]]
+    answer: 0
+    why: ["Neighbours work without a gateway. Everything else needs it.", "الجيران يعملون بلا بوابة. وكل ما عداهم يحتاج إليها."]

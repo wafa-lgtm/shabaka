@@ -1,0 +1,22 @@
+title: [From here to a salary, من هنا إلى راتب]
+goal: ["You have a plan for the next three months.", "لديك خطة للأشهر الثلاثة القادمة."]
+minutes: 5
+steps:
+  - title: [What people get paid for, ما الذي يُدفع مقابله]
+    scene: { type: photo, id: dc }
+    say: ["Networks need hands that plug, heads that plan, and calm people at 3 in the morning.", "تحتاج الشبكات إلى أيدٍ توصّل وعقول تخطط وأشخاص هادئين في الثالثة فجرًا."]
+  - match: [Who does what?, من يفعل ماذا؟]
+    pairs:
+      - [["Network technician", "فني شبكات"], ["Pulls cables, swaps devices", "يمد الكابلات ويبدّل الأجهزة"]]
+      - [["NOC engineer", "مهندس مركز المراقبة"], ["Watches screens, answers alarms", "يراقب الشاشات ويرد على الإنذارات"]]
+      - [["Network engineer", "مهندس شبكات"], ["Plans and changes the network", "يخطط الشبكة ويغيّرها"]]
+      - [["Freelancer", "مستقل"], ["Sets up small offices", "يجهّز المكاتب الصغيرة"]]
+  - order: [A good order for three months, ترتيب جيد لثلاثة أشهر]
+    items: [["Finish the map here", "أنهِ الخريطة هنا"], ["Repeat the labs in Packet Tracer", "أعد التمارين في Packet Tracer"], ["Take the free Cisco Networking Academy courses", "خذ دورات أكاديمية Cisco المجانية"], ["Build three networks for your portfolio", "ابنِ ثلاث شبكات لمعرض أعمالك"], ["Help one small shop or relative for real", "ساعد متجرًا صغيرًا أو قريبًا فعليًا"], ["Apply for jobs and book an exam", "قدّم للوظائف واحجز امتحانًا"]]
+  - ask: ["You have no experience yet. What convinces a boss?", "ليست لديك خبرة بعد. ما الذي يقنع المدير؟"]
+    options: [["Networks you built, with drawings and settings", "شبكات بنيتها مع الرسوم والإعدادات"], ["A long list of adjectives", "قائمة طويلة من الصفات"], ["A promise to learn", "وعد بأن تتعلم"]]
+    answer: 0
+    why: ["Show, do not tell. Three small labs beat one big promise.", "أظهر ولا تصف. ثلاثة تمارين صغيرة أفضل من وعد كبير."]
+  - title: [Your office is open, مكتبك مفتوح]
+    say: ["In **Work** you find certificates, free courses, jobs by country, services you can sell, and interview questions.", "في **العمل** تجد الشهادات والدورات المجانية والوظائف حسب البلد وخدمات تبيعها وأسئلة المقابلة."]
+    scene: { type: courier, text: ["Thank you for building me so many roads!", "شكرًا لأنك بنيت لي كل هذه الطرق!"] }

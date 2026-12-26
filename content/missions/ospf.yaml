@@ -1,0 +1,48 @@
+title: [Routers that talk, موجّهات تتحدث]
+goal: ["Three routers find all roads by themselves with OSPF.", "ثلاثة موجّهات تجد كل الطرق وحدها باستخدام OSPF."]
+minutes: 9
+steps:
+  - title: [Imagine 200 routers, تخيّل 200 موجّه]
+    say: ["Nobody writes 200 roads by hand. With **OSPF** the routers say hello, share a map, and pick the fastest way.", "لا أحد يكتب 200 طريق بيده. مع **OSPF** تتبادل الموجّهات التحية وتتشارك الخريطة وتختار الأسرع."]
+    scene:
+      type: ladder
+      left: { kind: router, name: R1 }
+      right: { kind: router, name: R2 }
+      rows:
+        - { to: right, tag: HELLO, say: ["I am R1. Anybody there?", "أنا R1. هل من أحد؟"] }
+        - { to: left, tag: HELLO, say: ["I am R2, and I see you.", "أنا R2 وأراك."] }
+        - { to: right, tag: MAP, say: ["These are the networks I know.", "هذه الشبكات التي أعرفها."] }
+        - { to: left, tag: MAP, say: ["And these are mine. Now we both know all.", "وهذه شبكاتي. الآن كلانا يعرف الكل."] }
+  - title: [Wildcard: a mask turned around, القناع المعكوس]
+    say: ["OSPF wants the mask backwards. Subtract each number from 255.", "يريد OSPF القناع معكوسًا. اطرح كل رقم من 255."]
+    scene:
+      type: table
+      head: [["Mask", "القناع"], ["Wildcard", "القناع المعكوس"]]
+      rows: [["255.255.255.0", "0.0.0.255"], ["255.255.255.252", "0.0.0.3"], ["255.255.0.0", "0.0.255.255"]]
+  - title: [Switch on OSPF, شغّل OSPF]
+    net: ["R2 and R3 already talk. Only R1 is silent.", "R2 وR3 يتحدثان. R1 وحده صامت."]
+    start:
+      devices:
+        Home: { kind: pc, at: [0, 0], config: ip 10.1.0.10/24 10.1.0.1 }
+        R1: { kind: router, at: [1.600, 0], config: "hostname R1\nint g0/0\nip address 10.1.0.1 255.255.255.0\nno shut\nint g0/1\nip address 10.0.12.1 255.255.255.252\nno shut\nint g0/2\nip address 10.0.13.1 255.255.255.252\nno shut" }
+        R2: { kind: router, at: [3.900, 0], config: "hostname R2\nint g0/0\nip address 10.2.0.1 255.255.255.0\nno shut\nint g0/1\nip address 10.0.12.2 255.255.255.252\nno shut\nint g0/2\nip address 10.0.23.1 255.255.255.252\nno shut\nrouter ospf 1\nnetwork 10.0.0.0 0.255.255.255 area 0" }
+        R3: { kind: router, at: [2.750, 1.900], config: "hostname R3\nint g0/1\nip address 10.0.13.2 255.255.255.252\nno shut\nint g0/2\nip address 10.0.23.2 255.255.255.252\nno shut\nrouter ospf 1\nnetwork 10.0.0.0 0.255.255.255 area 0" }
+        Work: { kind: server, at: [5.500, 0], config: ip 10.2.0.10/24 10.2.0.1 }
+      cables: ["Home R1:g0/0", "R1:g0/1 R2:g0/1", "R1:g0/2 R3:g0/1", "R2:g0/2 R3:g0/2", "R2:g0/0 Work"]
+    goals:
+      - { do: ["On R1: `router ospf 1`, then `network 10.0.0.0 0.255.255.255 area 0`.", "على R1: ‏`router ospf 1` ثم `network 10.0.0.0 0.255.255.255 area 0`."], on: R1, run: "router ospf 1\nnetwork 10.0.0.0 0.255.255.255 area 0", check: { neighbors: R1 2 }, tip: ["This line switches OSPF on for every port that starts with 10.", "هذا السطر يشغّل OSPF على كل منفذ يبدأ بـ 10."] }
+      - { do: ["Meet the neighbours: `show ip ospf neighbor`", "تعرّف إلى الجيران: `show ip ospf neighbor`"], on: R1, exec: show ip ospf neighbor, check: { did: R1 show ip ospf neighbor } }
+      - { do: ["Find the letter **O** in `show ip route`.", "ابحث عن الحرف **O** في `show ip route`."], on: R1, exec: show ip route, check: { did: R1 show ip route } }
+      - { do: ["Home reaches Work.", "يصل Home إلى Work."], on: Home, run: ping 10.2.0.10, check: { did: Home ping, ping: Home Work } }
+    official: { title: Understand Open Shortest Path First (OSPF), url: "https://www.cisco.com/c/en/us/support/docs/ip/open-shortest-path-first-ospf/7039-1.html", text: ["Cisco’s design guide goes from this first step to large networks.", "دليل Cisco ينتقل من هذه الخطوة الأولى إلى الشبكات الكبيرة."] }
+  - title: [Cut the main road, اقطع الطريق الرئيسي]
+    net: ["Do you see the way through R3? Let us need it.", "هل ترى الطريق عبر R3؟ لنجعله ضروريًا."]
+    start: keep
+    goals:
+      - { do: ["Unplug the cable between R1 and R2.", "افصل الكابل بين R1 وR2."], run: uncable R1 R2, check: { nocable: R1 R2 }, tip: ["Tap the cable, then Unplug.", "اضغط الكابل ثم افصل."] }
+      - { do: ["Trace it from Home: `tracert 10.2.0.10`", "تتبعه من Home: ‏`tracert 10.2.0.10`"], on: Home, run: tracert 10.2.0.10, check: { did: Home tracert, ping: Home Work } }
+    after: ["The packet took the way through R3. Nobody typed anything!", "سلكت الحزمة الطريق عبر R3. لم يكتب أحد شيئًا!"]
+  - ask: ["Which road does OSPF choose?", "أي طريق يختار OSPF؟"]
+    options: [["The one with the lowest cost, so the fastest links", "الأقل كلفة، أي الروابط الأسرع"], ["Always the one with fewest routers", "دائمًا الأقل موجّهات"], ["The one you typed first", "الذي كتبته أولًا"]]
+    answer: 0
+    why: ["Fast links are cheap, slow links are expensive.", "الروابط السريعة رخيصة والبطيئة غالية."]

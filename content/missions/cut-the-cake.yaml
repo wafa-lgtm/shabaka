@@ -1,0 +1,46 @@
+title: [Cut the cake, قطّع الكعكة]
+goal: ["You split one network into five, like in Cisco’s guide.", "تقسم شبكة واحدة إلى خمس كما في دليل Cisco."]
+minutes: 9
+steps:
+  - title: [Why cut a network?, لماذا نقسم الشبكة؟]
+    scene:
+      type: cast
+      items:
+        - { kind: switch, name: [Quiet, هدوء], note: ["Broadcasts stay in their own piece", "يبقى البث في قطعته"] }
+        - { kind: router, name: [Safe, أمان], note: ["The router decides who may cross", "الموجّه يقرر من يعبر"] }
+        - { kind: server, name: [Tidy, ترتيب], note: ["Each team has its own range", "لكل فريق نطاقه"] }
+  - title: [Every cut doubles the pieces, كل قطع يضاعف القطع]
+    say: ["Cut it a few times. What happens to the room in each piece?", "اقطعها عدة مرات. ماذا يحدث للمساحة في كل قطعة؟"]
+    scene: { type: split }
+  - title: [You need five networks with 28 devices, تحتاج إلى خمس شبكات فيها 28 جهازًا]
+    say: ["You own `192.168.5.0/24`. Cut until there are at least 5 pieces, each with room for 28.", "لديك `192.168.5.0/24`. اقطع حتى تحصل على 5 قطع على الأقل، في كل منها مكان لـ 28 جهازًا."]
+    split: 27
+    after: ["Eight pieces with 30 places each. Five are used, three stay free.", "ثماني قطع في كل منها 30 مكانًا. خمس مستخدمة وثلاث احتياطية."]
+    official: { title: IP Addressing and Subnetting for New Users, url: "https://www.cisco.com/c/en/us/support/docs/ip/routing-information-protocol-rip/13788-3.html", text: ["This is Sample Exercise 2 in Cisco’s guide.", "هذا هو التمرين 2 في دليل Cisco."] }
+  - title: [The trick, الحيلة]
+    say: ["Take 256 and subtract the last number of the mask. That is the size of a step.", "اطرح آخر رقم في القناع من 256. الناتج هو حجم الخطوة."]
+    scene:
+      type: code
+      lines:
+        - { cmd: "/27 = 255.255.255.224", say: ["the mask", "القناع"] }
+        - { cmd: "256 - 224 = 32", say: ["the step", "الخطوة"] }
+        - { cmd: "0, 32, 64, 96, 128 …", say: ["where networks begin", "بدايات الشبكات"] }
+  - ask: ["With `/27`, which network does `192.168.5.70` live in?", "مع `/27`، في أي شبكة يقع `192.168.5.70`؟"]
+    options: ["192.168.5.64", "192.168.5.70", "192.168.5.96", "192.168.5.0"]
+    answer: 0
+    why: ["64 is the last step before 70.", "64 هي آخر خطوة قبل 70."]
+  - title: [Build two of the five, ابنِ اثنتين من الخمس]
+    net: ["Net A is `192.168.5.0/27`, net B is `192.168.5.32/27`. The router uses the first address of each.", "الشبكة A هي `192.168.5.0/27` والشبكة B هي `192.168.5.32/27`. يستخدم الموجّه أول عنوان في كل منهما."]
+    start:
+      devices:
+        A: { kind: pc, at: [0, 0.6] }
+        B: { kind: pc, at: [4, 0.6] }
+        R1: { kind: router, at: [2, 0.6], config: "int g0/0\nip address 192.168.5.1 255.255.255.224\nno shut\nint g0/1\nip address 192.168.5.33 255.255.255.224\nno shut" }
+      cables: ["A R1:g0/0", "R1:g0/1 B"]
+    goals:
+      - { do: ["Give A the **second** address of net A, and the router as gateway.", "امنح A **ثاني** عنوان في الشبكة A، واجعل الموجّه بوابته."], on: A, run: ip 192.168.5.2/27 192.168.5.1, check: { ip: A 192.168.5.2/27, gateway: A 192.168.5.1 }, tip: ["Mask `255.255.255.224`, gateway `192.168.5.1`.", "القناع `255.255.255.224` والبوابة `192.168.5.1`."] }
+      - { do: ["Give B the **last** usable address of net B.", "امنح B **آخر** عنوان صالح في الشبكة B."], on: B, run: ip 192.168.5.62/27 192.168.5.33, check: { ip: B 192.168.5.62/27, gateway: B 192.168.5.33 }, tip: ["Net B runs from 32 to 63, and 63 is the broadcast.", "تمتد الشبكة B من 32 إلى 63، و63 هو البث."] }
+      - { do: ["A can ping B.", "يستطيع A إرسال ping إلى B."], on: A, run: ping 192.168.5.62, check: { ping: A B, did: A ping 192.168.5.62 } }
+  - title: [Play the address game, العب لعبة العناوين]
+    say: ["Speed comes with practice. Five minutes a day in **Practice** is enough.", "السرعة تأتي بالتدريب. خمس دقائق يوميًا في **تدريب** تكفي."]
+    scene: { type: courier, text: ["Ten in a row earns a badge!", "عشر إجابات متتالية تمنحك وسامًا!"] }

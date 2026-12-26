@@ -1,0 +1,38 @@
+title: ["Who has this address?", "من لديه هذا العنوان؟"]
+goal: ["You understand ARP, the question before every first message.", "تفهم ARP، السؤال الذي يسبق كل رسالة أولى."]
+minutes: 6
+steps:
+  - title: [Every device has two addresses, لكل جهاز عنوانان]
+    scene:
+      type: flips
+      items:
+        - { front: IP, back: ["Like a home address. You choose it, and it can change.", "مثل عنوان البيت. أنت تختاره ويمكن أن يتغير."] }
+        - { front: MAC, back: ["Like a fingerprint. Written in the network card at the factory.", "مثل بصمة الإصبع. مكتوب في بطاقة الشبكة من المصنع."] }
+  - title: [ARP connects the two, يربط ARP بينهما]
+    say: ["You know the IP. The cable needs the MAC. So the PC asks aloud.", "أنت تعرف IP، لكن الكابل يحتاج إلى MAC. فيسأل الحاسوب بصوت عالٍ."]
+    scene:
+      type: ladder
+      left: { kind: pc, name: 10.0.0.1 }
+      right: { kind: pc, name: 10.0.0.2 }
+      rows:
+        - { to: right, tag: ARP ask, say: ["To everyone: who has `10.0.0.2`?", "إلى الجميع: من لديه `10.0.0.2`؟"] }
+        - { to: left, tag: ARP answer, say: ["Me! My MAC is `00:1a:…:7f`", "أنا! عنوان MAC لدي `00:1a:…:7f`"] }
+        - { to: right, tag: PING, say: ["Great. Now the real message.", "رائع. الآن الرسالة الحقيقية."] }
+        - { to: left, tag: PING, say: ["Here is my answer.", "وهذا ردّي."] }
+  - title: [See it on the wire, شاهدها على السلك]
+    watch: ["Yellow packets are ARP. Use the step buttons to go slowly.", "الحزم الصفراء هي ARP. استخدم أزرار الخطوات لتمشي ببطء."]
+    send: A B
+    start:
+      devices: { A: { kind: pc, at: [0, 0], config: ip 10.0.0.1/24 }, B: { kind: pc, at: [4, 0], config: ip 10.0.0.2/24 }, C: { kind: pc, at: [2, 1.6], config: ip 10.0.0.3/24 }, SW1: { kind: switch, at: [2, 0.2] } }
+      cables: [A SW1, B SW1, C SW1]
+    after: ["C heard the question and stayed quiet, because it was not for C.", "سمع C السؤال وسكت، لأنه ليس له."]
+  - title: [The PC keeps a small list, يحتفظ الحاسوب بقائمة صغيرة]
+    net: ["It does not ask twice. Look at what it remembers.", "لا يسأل مرتين. انظر إلى ما يتذكره."]
+    start: keep
+    goals:
+      - { do: ["On A, open the command prompt and ping `10.0.0.2`.", "على A افتح موجه الأوامر وأرسل ping إلى `10.0.0.2`."], on: A, run: ping 10.0.0.2, check: { did: A ping 10.0.0.2 } }
+      - { do: ["Type `arp -a` to see the list.", "اكتب `arp -a` لترى القائمة."], on: A, run: arp -a, check: { did: A arp -a } }
+  - ask: ["Who hears the question “Who has 10.0.0.2?”", "من يسمع السؤال «من لديه 10.0.0.2؟»"]
+    options: [["Everyone in the same network", "كل من في الشبكة نفسها"], ["Only 10.0.0.2", "10.0.0.2 فقط"], ["The whole internet", "الإنترنت كله"]]
+    answer: 0
+    why: ["It is a broadcast. Routers do not pass it on.", "إنه بث، والموجّهات لا تمرره."]

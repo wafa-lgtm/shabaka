@@ -1,0 +1,38 @@
+title: [One cable for all teams, كابل واحد لكل الفرق]
+goal: ["You connect two floors with one trunk.", "تصل طابقين بجذع واحد."]
+minutes: 7
+steps:
+  - title: [Two floors, two teams, طابقان وفريقان]
+    say: ["Must every VLAN have its own cable between the floors? No. A **trunk** carries them all, with a tag on each frame.", "هل تحتاج كل VLAN إلى كابلها بين الطابقين؟ لا. **الجذع** (trunk) يحملها كلها مع وسم على كل إطار."]
+    scene: { type: courier, text: ["The tag is a sticker: “I belong to VLAN 10.”", "الوسم ملصق يقول: «أنا من VLAN 10.»"] }
+  - title: [Join the floors, صِل الطابقين]
+    net: ["The VLANs are ready. Only the link between SW1 and SW2 is missing its trunk.", "شبكات VLAN جاهزة. ينقص فقط الجذع بين SW1 وSW2."]
+    start:
+      devices:
+        Sales1: { kind: pc, at: [0, 0], config: ip 10.0.10.11/24 }
+        Finance1: { kind: pc, at: [0, 1.900], config: ip 10.0.20.21/24 }
+        SW1: { kind: switch, at: [1.500, 0.950], config: "hostname SW1\nvlan 10\nvlan 20\nint fa0/1\nswitchport mode access\nswitchport access vlan 10\nint fa0/2\nswitchport mode access\nswitchport access vlan 20" }
+        SW2: { kind: switch, at: [3.500, 0.950], config: "hostname SW2\nvlan 10\nvlan 20\nint fa0/1\nswitchport mode access\nswitchport access vlan 10\nint fa0/2\nswitchport mode access\nswitchport access vlan 20" }
+        Sales2: { kind: pc, at: [5, 0], config: ip 10.0.10.12/24 }
+        Finance2: { kind: pc, at: [5, 1.900], config: ip 10.0.20.22/24 }
+      cables: ["Sales1 SW1:fa0/1", "Finance1 SW1:fa0/2", "SW1:g0/1 SW2:g0/1", "Sales2 SW2:fa0/1", "Finance2 SW2:fa0/2"]
+    goals:
+      - { do: ["Make `g0/1` on SW1 a trunk.", "اجعل `g0/1` في SW1 جذعًا."], on: SW1, run: "interface g0/1\nswitchport mode trunk", check: { trunk: SW1 g0/1 }, tip: ["`interface g0/1`, then `switchport mode trunk`.", "`interface g0/1` ثم `switchport mode trunk`."] }
+      - { do: ["The same on SW2.", "الشيء نفسه في SW2."], on: SW2, run: "interface g0/1\nswitchport mode trunk", check: { trunk: SW2 g0/1 } }
+      - { do: ["Sales1 reaches Sales2.", "تصل Sales1 إلى Sales2."], on: Sales1, run: ping 10.0.10.12, check: { did: Sales1 ping, ping: Sales1 Sales2 }, tip: ["Use Send a ping and look for the number on the packet.", "استخدم أرسل ping وابحث عن الرقم على الحزمة."] }
+    after: ["Did you see the small number 10 on the packet? That is the tag.", "هل رأيت الرقم الصغير 10 على الحزمة؟ هذا هو الوسم."]
+    official: { title: Inter-Switch Link and IEEE 802.1Q Frame Format, url: "https://www.cisco.com/c/en/us/support/docs/lan-switching/8021q/17056-741-4.html", text: ["Cisco shows here where the 4 extra bytes of the tag sit in the frame.", "تعرض Cisco هنا موضع بايتات الوسم الأربعة داخل الإطار."] }
+  - title: [Let only some VLANs pass, اسمح لبعض الشبكات فقط]
+    net: ["Finance must not leave its floor any more.", "يجب ألا تغادر المالية طابقها بعد الآن."]
+    start: keep
+    goals:
+      - { do: ["On SW1 `g0/1`, allow only VLAN 10.", "على `g0/1` في SW1 اسمح بـ VLAN 10 فقط."], on: SW1, run: "interface g0/1\nswitchport trunk allowed vlan 10", check: { noping: Finance1 Finance2, ping: Sales1 Sales2 }, tip: ["`switchport trunk allowed vlan 10`", "`switchport trunk allowed vlan 10`"] }
+      - { do: ["See it: `show interfaces trunk`", "شاهد النتيجة: `show interfaces trunk`"], on: SW1, exec: show interfaces trunk, check: { did: SW1 show interfaces trunk } }
+  - match: [Access or trunk?, access أم trunk؟]
+    pairs:
+      - [["Switch to PC", "مبدّل إلى حاسوب"], access]
+      - [["Switch to switch", "مبدّل إلى مبدّل"], trunk]
+  - ask: ["You add VLAN 30 with `allowed vlan 30`. Suddenly VLAN 10 stops. Why?", "أضفت VLAN 30 بالأمر `allowed vlan 30`. فجأة توقفت VLAN 10. لماذا؟"]
+    options: [["The list was replaced. You needed `allowed vlan add 30`", "استُبدلت القائمة. كان يجب `allowed vlan add 30`"], ["A trunk holds one VLAN only", "الجذع يحمل VLAN واحدة فقط"]]
+    answer: 0
+    why: ["A famous mistake that stops whole offices. Never forget **add**.", "خطأ مشهور يوقف مكاتب كاملة. لا تنس كلمة **add**."]

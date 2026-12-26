@@ -1,0 +1,40 @@
+title: [Lock the doors, أقفل الأبواب]
+goal: ["Only people with a name and password get in, over SSH.", "لا يدخل إلا من لديه اسم وكلمة مرور عبر SSH."]
+minutes: 9
+steps:
+  - title: [Telnet shouts your password, يصرخ Telnet بكلمة مرورك]
+    say: ["Both let you control a device from far away. Only one hides what you type.", "كلاهما يتيح التحكم من بعيد. واحد فقط يخفي ما تكتبه."]
+    scene:
+      type: flips
+      items:
+        - { front: Telnet, back: ["Anyone on the way can read the password. Do not use it.", "أي شخص في الطريق يقرأ كلمة المرور. لا تستخدمه."] }
+        - { front: SSH, back: ["Everything is encrypted. Use this.", "كل شيء مشفّر. استخدم هذا."] }
+  - title: [Lock the office, أقفل المكتب]
+    net: ["Protect the step from `>` to `#`.", "احمِ الخطوة من `>` إلى `#`."]
+    start:
+      devices: { R1: { kind: router, at: [0, 0.6], config: "hostname R1\nint g0/0\nip address 10.0.0.1 255.255.255.0\nno shut" }, Admin: { kind: pc, at: [4, 0.6], config: ip 10.0.0.50/24 10.0.0.1 } }
+      cables: ["R1:g0/0 Admin"]
+    goals:
+      - { do: ["Set the secret `Open-Sesame7`.", "ضع كلمة السر `Open-Sesame7`."], on: R1, run: enable secret Open-Sesame7, check: { config: [R1, "^enable secret "] }, tip: ["In configuration mode: `enable secret Open-Sesame7`", "في وضع الإعداد: `enable secret Open-Sesame7`"] }
+      - { do: ["Show a warning to strangers: `banner motd #Staff only#`", "أظهر تحذيرًا للغرباء: `banner motd #Staff only#`"], on: R1, run: "banner motd #Staff only#", check: { config: [R1, "^banner motd"] } }
+    after: ["Look with `show running-config`: the secret is scrambled.", "انظر بـ `show running-config`: كلمة السر مشفّرة."]
+  - title: [Turn on SSH, شغّل SSH]
+    net: ["Four things: a domain name, a user, keys, and the rule for the lines.", "أربعة أشياء: اسم نطاق، ومستخدم، ومفاتيح، وقاعدة للخطوط."]
+    start: keep
+    goals:
+      - { do: ["Domain name: `ip domain-name office.test`", "اسم النطاق: `ip domain-name office.test`"], on: R1, run: ip domain-name office.test, check: { config: [R1, "domain.name office.test"] } }
+      - { do: ["A user: `username sara secret Blue-Tea5`", "مستخدم: `username sara secret Blue-Tea5`"], on: R1, run: username sara secret Blue-Tea5, check: { config: [R1, "^username sara "] } }
+      - { do: ["Make keys: `crypto key generate rsa modulus 2048`", "أنشئ المفاتيح: `crypto key generate rsa modulus 2048`"], on: R1, run: crypto key generate rsa modulus 2048, check: { did: R1 crypto key generate rsa } }
+      - { do: ["Lines 0 to 4: `line vty 0 4`, `login local`, `transport input ssh`.", "الخطوط 0 إلى 4: `line vty 0 4` ثم `login local` ثم `transport input ssh`."], on: R1, run: "line vty 0 4\nlogin local\ntransport input ssh", check: { ssh: Admin R1, notelnet: Admin R1 }, tip: ["`login local` means: ask for the users of this device.", "`login local` تعني: اسأل عن مستخدمي هذا الجهاز."] }
+    official: { title: Configure SSH on Routers and Switches, url: "https://www.cisco.com/c/en/us/support/docs/security-vpn/secure-shell-ssh/4145-ssh.html", text: ["These are the steps of Cisco’s SSH guide: hostname, domain name, keys, SSH on the lines.", "هذه خطوات دليل Cisco لإعداد SSH: الاسم والنطاق والمفاتيح ثم SSH على الخطوط."] }
+    pt:
+      - ["Works the same on a 2911. If `modulus` is not accepted, type `crypto key generate rsa` and answer `2048`.", "يعمل بالطريقة نفسها على 2911. إن لم تُقبل كلمة `modulus` فاكتب `crypto key generate rsa` وأجب `2048`."]
+  - title: [Come in from the PC, ادخل من الحاسوب]
+    net: ["On Admin, open the command prompt.", "على Admin افتح موجه الأوامر."]
+    start: keep
+    goals:
+      - { do: ["`ssh -l sara 10.0.0.1`, then the password `Blue-Tea5`.", "`ssh -l sara 10.0.0.1` ثم كلمة المرور `Blue-Tea5`."], on: Admin, run: ssh -l sara 10.0.0.1, check: { did: Admin ssh }, tip: ["The password stays invisible while you type.", "كلمة المرور لا تظهر أثناء الكتابة."] }
+  - ask: ["What does `transport input ssh` do?", "ماذا يفعل `transport input ssh`؟"]
+    options: [["It allows SSH and closes Telnet", "يسمح بـ SSH ويغلق Telnet"], ["It makes the internet faster", "يسرّع الإنترنت"], ["It saves the settings", "يحفظ الإعدادات"]]
+    answer: 0
+    why: ["Only what you list may come in.", "لا يدخل إلا ما تذكره."]

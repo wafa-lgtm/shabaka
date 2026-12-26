@@ -1,0 +1,44 @@
+title: [Reading an IP address, قراءة عنوان IP]
+goal: ["You can say which PCs are neighbours.", "تستطيع أن تقول أي الحواسيب جيران."]
+minutes: 7
+steps:
+  - title: [Street and house, الشارع والبيت]
+    say: ["An IP address has two parts: the network, like a street, and the device, like a house number.", "لعنوان IP جزآن: الشبكة مثل الشارع، والجهاز مثل رقم البيت."]
+    scene: { type: address, ip: 192.168.1.10, len: 24 }
+  - title: [Computers count with switches, الحواسيب تعدّ بالمفاتيح]
+    say: ["Each of the four numbers is made of 8 little switches. That is why the biggest is 255.", "كل رقم من الأربعة مكوّن من 8 مفاتيح صغيرة. لذلك أكبر رقم هو 255."]
+    scene: { type: bits }
+  - title: [Make 192, كوّن 192]
+    say: ["Tap the switches until they add up.", "اضغط المفاتيح حتى يكتمل المجموع."]
+    byte: 192
+    after: ["128 + 64. You will meet this number every day.", "128 + 64. سترى هذا الرقم كل يوم."]
+  - title: [Make 10, كوّن 10]
+    byte: 10
+  - title: [Private and public, خاص وعام]
+    say: ["Some addresses are free for everyone to use at home and at work. They never appear on the internet.", "بعض العناوين حرة للجميع في البيت والعمل. لا تظهر على الإنترنت أبدًا."]
+    scene:
+      type: table
+      head: [["Starts with", "يبدأ بـ"], ["Seen in", "تراه في"]]
+      rows:
+        - ["10.", ["Big companies", "الشركات الكبيرة"]]
+        - ["172.16. – 172.31.", ["Middle-sized networks", "الشبكات المتوسطة"]]
+        - ["192.168.", ["Homes and small offices", "البيوت والمكاتب الصغيرة"]]
+  - title: [One PC is on the wrong street, حاسوب في الشارع الخطأ]
+    net: ["Sara cannot reach the printer server. Compare the addresses.", "لا تستطيع Sara الوصول إلى خادم الطباعة. قارن العناوين."]
+    start:
+      devices:
+        Sara: { kind: pc, at: [0, 0], config: ip 192.168.2.15/24 }
+        Yusuf: { kind: pc, at: [2, 0], config: ip 192.168.1.20/24 }
+        Printer: { kind: server, at: [4, 0], config: ip 192.168.1.50/24 }
+        SW1: { kind: switch, at: [2, 1.5] }
+      cables: [Sara SW1, Yusuf SW1, Printer SW1]
+    goals:
+      - { do: ["Give Sara an address on the street `192.168.1`. Then Sara reaches the printer.", "امنح Sara عنوانًا في شارع `192.168.1` لتصل إلى الطابعة."], on: Sara, run: ip 192.168.1.15/24, check: { ping: Sara Printer }, tip: ["Change the 2 into a 1: `192.168.1.15`.", "غيّر الرقم 2 إلى 1: `192.168.1.15`."] }
+  - ask: ["Which one is a neighbour of `192.168.5.20`, with mask `255.255.255.0`?", "أيها جار لـ `192.168.5.20` بالقناع `255.255.255.0`؟"]
+    options: ["192.168.5.200", "192.168.6.20", "192.186.5.20"]
+    answer: 0
+    why: ["The first three numbers match exactly. Watch out for 186!", "الأرقام الثلاثة الأولى متطابقة تمامًا. انتبه إلى 186!"]
+  - ask: ["What does `127.0.0.1` mean?", "ماذا يعني `127.0.0.1`؟"]
+    options: [["This device itself", "هذا الجهاز نفسه"], ["The router", "الموجّه"], ["Everyone", "الجميع"]]
+    answer: 0
+    why: ["Handy to test if the network software of a PC works at all.", "مفيد لاختبار أن برنامج الشبكة في الحاسوب يعمل أصلًا."]

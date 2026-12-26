@@ -1,0 +1,43 @@
+title: [One switch becomes two, مبدّل واحد يصبح اثنين]
+goal: ["You separate two teams on one switch with VLANs.", "تفصل فريقين على مبدّل واحد باستخدام VLAN."]
+minutes: 8
+steps:
+  - title: [Everybody hears everybody, الجميع يسمع الجميع]
+    watch: ["Sales and Finance share a switch. Watch Sales reach a Finance PC.", "المبيعات والمالية على مبدّل واحد. شاهد المبيعات تصل إلى حاسوب المالية."]
+    send: Sales1 Finance1
+    start:
+      devices:
+        Sales1: { kind: pc, at: [0, 0], config: ip 10.0.0.11/24 }
+        Sales2: { kind: pc, at: [1.500, 0], config: ip 10.0.0.12/24 }
+        Finance1: { kind: pc, at: [3, 0], config: ip 10.0.0.21/24 }
+        Finance2: { kind: pc, at: [4.500, 0], config: ip 10.0.0.22/24 }
+        SW1: { kind: switch, at: [2.250, 1.600], config: hostname SW1 }
+      cables: ["Sales1 SW1:fa0/1", "Sales2 SW1:fa0/2", "Finance1 SW1:fa0/3", "Finance2 SW1:fa0/4"]
+    after: ["Finance does not like that.", "لا يعجب ذلك فريق المالية."]
+  - title: [A wall inside the switch, جدار داخل المبدّل]
+    say: ["A **VLAN** is a switch inside the switch. Ports in VLAN 10 see only VLAN 10.", "شبكة **VLAN** هي مبدّل داخل المبدّل. منافذ VLAN 10 ترى VLAN 10 فقط."]
+    scene:
+      type: cast
+      items:
+        - { kind: switch, name: VLAN 10, note: ["Sales: ports 1 and 2", "المبيعات: المنفذان 1 و2"] }
+        - { kind: switch, name: VLAN 20, note: ["Finance: ports 3 and 4", "المالية: المنفذان 3 و4"] }
+  - title: [Build the wall, ابنِ الجدار]
+    net: ["First create the VLANs, then put ports into them.", "أنشئ شبكات VLAN أولًا ثم ضع المنافذ فيها."]
+    start: keep
+    goals:
+      - { do: ["Create VLAN 10 with the name `SALES`.", "أنشئ VLAN 10 باسم `SALES`."], on: SW1, run: "vlan 10\nname SALES", check: { config: [SW1, "^vlan 10$", "^ name SALES$"] }, tip: ["In configuration mode: `vlan 10`, then `name SALES`.", "في وضع الإعداد: `vlan 10` ثم `name SALES`."] }
+      - { do: ["Create VLAN 20 with the name `FINANCE`.", "أنشئ VLAN 20 باسم `FINANCE`."], on: SW1, run: "vlan 20\nname FINANCE", check: { config: [SW1, "^vlan 20$", "^ name FINANCE$"] } }
+      - { do: ["Ports 1 and 2 go to VLAN 10. You can set both at once.", "المنفذان 1 و2 إلى VLAN 10. يمكنك ضبطهما معًا."], on: SW1, run: "interface range fa0/1-2\nswitchport mode access\nswitchport access vlan 10", check: { config: [SW1, "FastEthernet0/1\\n( .*\\n)* switchport access vlan 10", "FastEthernet0/2\\n( .*\\n)* switchport access vlan 10"] }, tip: ["`interface range fa0/1-2`", "`interface range fa0/1-2`"] }
+      - { do: ["Ports 3 and 4 go to VLAN 20.", "المنفذان 3 و4 إلى VLAN 20."], on: SW1, run: "interface range fa0/3-4\nswitchport mode access\nswitchport access vlan 20", check: { config: [SW1, "FastEthernet0/3\\n( .*\\n)* switchport access vlan 20", "FastEthernet0/4\\n( .*\\n)* switchport access vlan 20"], noping: Sales1 Finance1 } }
+      - { do: ["Check with `show vlan brief`.", "تحقق بـ `show vlan brief`."], on: SW1, exec: show vlan brief, check: { did: SW1 show vlan brief } }
+    pt:
+      - ["Four PCs on a 2960, the same addresses and commands.", "أربعة حواسيب على 2960، بالعناوين والأوامر نفسها."]
+  - title: [Try to sneak through, حاول التسلل]
+    watch: ["Same PCs, same addresses. What happens now?", "الحواسيب نفسها والعناوين نفسها. ماذا يحدث الآن؟"]
+    send: Sales1 Finance1
+    start: keep
+    after: ["The question stays inside VLAN 10. To cross on purpose you need a router. That comes later.", "يبقى السؤال داخل VLAN 10. للعبور عن قصد تحتاج إلى موجّه، وهذا لاحقًا."]
+  - ask: ["A new Sales PC on port 5 cannot see its team. Why?", "حاسوب مبيعات جديد على المنفذ 5 لا يرى فريقه. لماذا؟"]
+    options: [["Port 5 is still in VLAN 1", "المنفذ 5 ما زال في VLAN 1"], ["The switch is full", "المبدّل ممتلئ"], ["It needs a longer cable", "يحتاج إلى كابل أطول"]]
+    answer: 0
+    why: ["Every port starts in VLAN 1.", "كل منفذ يبدأ في VLAN 1."]

@@ -1,0 +1,29 @@
+title: [Cables and plugs, الكابلات والمقابس]
+goal: ["You can choose the right cable and make one yourself.", "تختار الكابل المناسب وتصنع واحدًا بنفسك."]
+minutes: 7
+steps:
+  - title: [Copper or glass?, نحاس أم زجاج؟]
+    scene:
+      type: table
+      head: [["Cable", "الكابل"], ["Good for", "يصلح لـ"], ["Longest run", "أطول مسافة"]]
+      rows:
+        - [["Copper Cat 5e", "نحاس Cat 5e"], ["Desks, 1 gigabit", "المكاتب، 1 غيغابت"], ["100 m", "100 م"]]
+        - [["Copper Cat 6A", "نحاس Cat 6A"], ["10 gigabit, Wi-Fi points", "10 غيغابت ونقاط Wi-Fi"], ["100 m", "100 م"]]
+        - [["Glass, multimode", "ألياف متعددة النمط"], ["Between floors", "بين الطوابق"], ["about 300–550 m", "نحو 300–550 م"]]
+        - [["Glass, single mode", "ألياف أحادية النمط"], ["Between buildings and cities", "بين المباني والمدن"], ["10 km and more", "10 كم وأكثر"]]
+  - title: [The plug has 8 wires, في المقبس 8 أسلاك]
+    say: ["This order is called **T568B**. Same order on both ends makes a normal cable.", "هذا الترتيب اسمه **T568B**. الترتيب نفسه في الطرفين يصنع كابلًا عاديًا."]
+    scene: { type: plug }
+  - title: [The real thing, الشيء الحقيقي]
+    scene: { type: photo, id: rj45 }
+  - order: [Make a cable. What comes first?, اصنع كابلًا. ما الخطوة الأولى؟]
+    items: [["Strip 2–3 cm of the outer jacket", "انزع 2–3 سم من الغلاف الخارجي"], ["Untwist and sort the 8 wires", "افرد الأسلاك الثمانية ورتبها"], ["Cut them to one straight line", "اقطعها على خط مستقيم واحد"], ["Push them to the end of the plug", "ادفعها حتى نهاية المقبس"], ["Squeeze with the crimping tool", "اضغط بأداة التكبيس"], ["Test it with a cable tester", "اختبره بجهاز فحص الكابلات"]]
+  - title: [Light travels in glass, الضوء يسافر في الزجاج]
+    say: ["Fibre is not disturbed by electricity and goes very far. Never look into its end: the light can be invisible and hurt your eyes.", "الألياف لا تتأثر بالكهرباء وتصل بعيدًا جدًا. لا تنظر أبدًا في طرفها: قد يكون الضوء غير مرئي ويؤذي عينيك."]
+    scene: { type: photo, id: fiber }
+  - title: [Everything meets in the rack, كل شيء يلتقي في الخزانة]
+    scene: { type: photo, id: rack }
+  - ask: ["Two buildings, 400 metres apart. Which cable?", "مبنيان بينهما 400 متر. أي كابل؟"]
+    options: [["Fibre", "ألياف ضوئية"], ["One long copper cable", "كابل نحاسي طويل"], ["A phone wire", "سلك هاتف"]]
+    answer: 0
+    why: ["Copper ends at 100 metres. Fibre also keeps lightning out.", "النحاس حدّه 100 متر. والألياف تمنع أيضًا انتقال الصواعق."]

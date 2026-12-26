@@ -1,0 +1,30 @@
+title: [Inside a packet, داخل الحزمة]
+goal: ["You can open a packet and read its layers.", "تستطيع فتح حزمة وقراءة طبقاتها."]
+minutes: 6
+steps:
+  - title: [Big things travel in small pieces, الأشياء الكبيرة تسافر قطعًا صغيرة]
+    say: ["A photo is cut into hundreds of packets. Each finds its own way, and the other side puts them together.", "تُقطّع الصورة إلى مئات الحزم. كل واحدة تجد طريقها، ثم يجمعها الطرف الآخر."]
+    scene: { type: courier, text: ["About 1,500 bytes is my limit per trip.", "نحو 1500 بايت هو حدّي في كل رحلة."] }
+  - title: [Open the envelopes, افتح المغلفات]
+    say: ["A packet is a letter in an envelope, in an envelope, in an envelope.", "الحزمة رسالة داخل مغلف داخل مغلف داخل مغلف."]
+    scene: { type: layers }
+  - title: [Five floors, خمسة طوابق]
+    say: ["Engineers name these layers with numbers. “A layer 2 problem” means the cable is fine, but frames get lost.", "يسمي المهندسون الطبقات بأرقام. «مشكلة في الطبقة 2» تعني أن الكابل سليم لكن الإطارات تضيع."]
+    scene: { type: model }
+  - order: ["Pack a message. What goes on first?", "غلّف رسالة. ماذا يوضع أولًا؟"]
+    items: [["The message itself", "الرسالة نفسها"], ["TCP: which program", "TCP: أي برنامج"], ["IP: from where to where", "IP: من أين إلى أين"], ["MAC: the next stop", "MAC: المحطة التالية"], ["Signals on the wire", "إشارات على السلك"]]
+    after: ["This is called encapsulation. The receiver opens it in the opposite order.", "يسمى هذا التغليف (encapsulation). والمستلم يفتحه بالترتيب المعاكس."]
+  - title: [Two ways to send, طريقتان للإرسال]
+    scene:
+      type: cast
+      items:
+        - { courier: true, name: TCP, note: ["Asks for a receipt and sends lost pieces again. Web pages, mail, files.", "يطلب إيصالًا ويعيد القطع الضائعة. للصفحات والبريد والملفات."] }
+        - { courier: true, name: UDP, note: ["Just throws it. Fast. Calls, games, names.", "يرميها فقط. سريع. للمكالمات والألعاب والأسماء."] }
+  - ask: ["A video call: one tiny piece of sound is lost. What is better?", "مكالمة فيديو: ضاعت قطعة صغيرة من الصوت. ما الأفضل؟"]
+    options: [["Go on without it", "المتابعة من دونها"], ["Stop the call and ask for it again", "إيقاف المكالمة وطلبها مجددًا"]]
+    answer: 0
+    why: ["Late sound is useless, so calls use UDP.", "الصوت المتأخر بلا فائدة، لذلك تستخدم المكالمات UDP."]
+  - ask: ["Which address changes at every router on the way?", "أي عنوان يتغير عند كل موجّه في الطريق؟"]
+    options: [["The MAC address", "عنوان MAC"], ["The IP address of the goal", "عنوان IP للهدف"]]
+    answer: 0
+    why: ["MAC names the next stop. IP names the start and the end.", "يحدد MAC المحطة التالية. ويحدد IP البداية والنهاية."]

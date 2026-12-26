@@ -31,17 +31,18 @@ export function build(spec: NetSpec): Net {
 
 const list = (v: string | string[]) => (Array.isArray(v) ? v.map(String) : String(v).split(/\s+/));
 /** Runs a goal on a copy, so that checking never changes the learner's network. */
-export function passes(live: Net, check: Check): boolean {
+export function passes(live: Net, check: Check, log: string[] = []): boolean {
   const net = Net.load(live.save());
   const addr = (x: string) => { const d = net.devices.get(x); return d ? net.l3(d)[0]?.ip : x; };
   return Object.entries(check).every(([kind, v]) => {
     const [a, b, c] = list(v);
+    if (kind === 'did') return log.some((x) => x.startsWith(list(v).join(' ')));
     const d = net.devices.get(a);
     if (!d) return false;
     const port = b && d.cfg.ports[fullName(b) ?? b];
     switch (kind) {
       case 'exists': return true;
-      case 'cable': return net.cables.some((x) => { const [p, q] = [end(a), end(b)]; const is = (id: string, pt: string, e: typeof p) => id === e[0] && (!e[1] || pt === e[1]); return (is(x.a, x.ap, p) && is(x.b, x.bp, q)) || (is(x.a, x.ap, q) && is(x.b, x.bp, p)); });
+      case 'cable': case 'nocable': return (kind === 'cable') === net.cables.some((x) => { const [p, q] = [end(a), end(b)]; const is = (id: string, pt: string, e: typeof p) => id === e[0] && (!e[1] || pt === e[1]); return (is(x.a, x.ap, p) && is(x.b, x.bp, q)) || (is(x.a, x.ap, q) && is(x.b, x.bp, p)); });
       case 'ping': { const ip = addr(b); return !!ip && net.ping(a, ip).ok; }
       case 'noping': { const ip = addr(b); return !!ip && !net.ping(a, ip).ok; }
       case 'web': return net.web(a, b).state === 'open';
@@ -63,4 +64,23 @@ export function passes(live: Net, check: Check): boolean {
       default: throw new Error(`Unknown check: ${kind}`);
     }
   });
+}
+
+/** Does what a goal asks. The page uses it for "do it for me", the checker to prove that every goal can be reached. */
+export function perform(net: Net, goal: { on?: string; run?: string; exec?: string }, log: string[] = []) {
+  if (!goal.on) {
+    for (const l of (goal.run ?? '').split('\n').filter((x) => x.trim())) {
+      const [verb, ...a] = l.trim().split(/\s+/);
+      if (verb === 'cable') cable(net, a.join(' '));
+      else if (verb === 'uncable') { const [p, q] = a.map((x) => end(x)[0]); const i = net.cables.findIndex((c) => (c.a === p && c.b === q) || (c.a === q && c.b === p)); if (i >= 0) net.disconnect(i); }
+      else if (verb === 'add') { const [x, y] = a[2].split(',').map(Number); if (!net.devices.has(a[1])) net.add(a[0] as Kind, x, y, a[1]); }
+      else throw new Error(`Unknown step: ${l}`);
+    }
+    return [];
+  }
+  const c = new Cli(net, goal.on);
+  const out: string[] = [];
+  if (c.ios) c.mode = goal.exec ? 'exec' : 'config';
+  for (const l of (goal.exec ?? goal.run ?? '').split('\n')) if (l.trim()) { out.push(c.exec(l.trim()).out); if (c.last) log.push(`${goal.on} ${c.last}`); }
+  return out;
 }

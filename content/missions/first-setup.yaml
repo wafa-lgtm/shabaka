@@ -1,0 +1,33 @@
+title: [Set up a new router, جهّز موجّهًا جديدًا]
+goal: ["You name a router, open a port, and save your work.", "تسمّي موجّهًا وتفتح منفذًا وتحفظ عملك."]
+minutes: 8
+steps:
+  - title: [A router out of the box, موجّه خرج من الصندوق]
+    say: ["Every port is **off** and has no address. That is on purpose.", "كل المنافذ **متوقفة** وبلا عناوين. وهذا مقصود."]
+    scene: { type: photo, id: router }
+  - title: [Name it and open a port, سمِّه وافتح منفذًا]
+    net: ["The office is waiting. Its PC already uses `192.168.10.1` as gateway.", "المكتب ينتظر. حاسوبه يستخدم `192.168.10.1` كبوابة."]
+    start:
+      devices: { Router: { kind: router, at: [0, 0.6] }, SW1: { kind: switch, at: [2, 0.6] }, PC1: { kind: pc, at: [4, 0.6], config: ip 192.168.10.5/24 192.168.10.1 } }
+      cables: ["Router:g0/0 SW1:g0/1", "SW1 PC1"]
+    goals:
+      - { do: ["Call it `HQ`.", "سمِّه `HQ`."], on: Router, run: hostname HQ, check: { config: [Router, "^hostname HQ$"] }, tip: ["`enable`, `configure terminal`, then `hostname HQ`.", "`enable` ثم `configure terminal` ثم `hostname HQ`."] }
+      - { do: ["Give port `g0/0` the address `192.168.10.1`, mask `255.255.255.0`.", "امنح المنفذ `g0/0` العنوان `192.168.10.1` بالقناع `255.255.255.0`."], on: Router, run: "interface g0/0\nip address 192.168.10.1 255.255.255.0", check: { ip: Router 192.168.10.1/24 } }
+      - { do: ["Switch the port on: `no shutdown`", "شغّل المنفذ: `no shutdown`"], on: Router, run: "interface g0/0\nno shutdown", check: { up: Router g0/0 }, tip: ["“No” turns a command around. `no shutdown` means: do not be off.", "كلمة no تعكس الأمر. `no shutdown` تعني: لا تكن متوقفًا."] }
+      - { do: [PC1 can ping the router., يستطيع PC1 إرسال ping إلى الموجّه.], on: PC1, run: ping 192.168.10.1, check: { did: PC1 ping 192.168.10.1 } }
+    pt:
+      - ["Place a 2911 router, a 2960 and a PC. Answer `no` to the first question of the router.", "ضع موجّه 2911 ومبدّل 2960 وحاسوبًا. أجب `no` عن أول سؤال للموجّه."]
+      - ["Type the same commands in the CLI tab.", "اكتب الأوامر نفسها في تبويب CLI."]
+  - title: [Do not lose it!, لا تفقده!]
+    net: ["Your work lives in fast memory only. A power cut erases it. Save!", "عملك في الذاكرة السريعة فقط. انقطاع الكهرباء يمحوه. احفظ!"]
+    start: keep
+    goals:
+      - { do: ["Save: `copy running-config startup-config`", "احفظ: `copy running-config startup-config`"], on: Router, exec: "copy running-config startup-config\n\n", check: { saved: Router }, tip: ["Type `end` first if you see `(config)`. Then press Enter once more to agree.", "اكتب `end` أولًا إذا رأيت `(config)`. ثم اضغط Enter مرة أخرى للموافقة."] }
+  - match: [Which memory?, أي ذاكرة؟]
+    pairs:
+      - [running-config, ["Works now, gone after a restart", "تعمل الآن وتضيع بعد إعادة التشغيل"]]
+      - [startup-config, ["Read when the device starts", "تُقرأ عند تشغيل الجهاز"]]
+  - ask: ["`show ip interface brief` says **administratively down**. What is missing?", "يعرض `show ip interface brief` عبارة **administratively down**. ما الناقص؟"]
+    options: ["no shutdown", "hostname", "copy running-config startup-config"]
+    answer: 0
+    why: ["Somebody switched the port off, or never switched it on.", "أحدهم أوقف المنفذ، أو لم يشغّله أصلًا."]
