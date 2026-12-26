@@ -1,0 +1,191 @@
+# Broken networks. `fix` is the solution the checker uses to prove that each one can be repaired.
+- id: lonely-printer
+  level: 1
+  title: [The lonely printer, الطابعة الوحيدة]
+  story: ["Nobody can print since this morning. The cable is fine.", "لا أحد يستطيع الطباعة منذ الصباح. الكابل سليم."]
+  start:
+    devices:
+      Lina: { kind: pc, at: [0, 0], config: ip 192.168.4.10/24 }
+      Badr: { kind: pc, at: [4, 0], config: ip 192.168.4.11/24 }
+      Printer: { kind: server, at: [4, 1.7], config: ip 192.168.40.50/24 }
+      SW1: { kind: switch, at: [2, 0.9] }
+    cables: [Lina SW1, Badr SW1, Printer SW1]
+  goals: [{ check: { ping: Lina Printer }, say: [Lina reaches the printer., تصل Lina إلى الطابعة.] }]
+  hints: [["Compare the first three numbers of all addresses.", "قارن الأرقام الثلاثة الأولى في كل العناوين."], ["One number has a zero too many.", "في أحد الأرقام صفر زائد."]]
+  fix: [{ on: Printer, run: ip 192.168.4.50/24 }]
+  why: ["A typing error put the printer on another street.", "خطأ في الكتابة وضع الطابعة في شارع آخر."]
+- id: sleeping-port
+  level: 1
+  title: [The sleeping port, المنفذ النائم]
+  story: ["The new router is wired, but the office cannot see it.", "الموجّه الجديد موصول لكن المكتب لا يراه."]
+  start:
+    devices:
+      PC1: { kind: pc, at: [0, 0.6], config: ip 10.5.0.10/24 10.5.0.1 }
+      SW1: { kind: switch, at: [2, 0.6] }
+      R1: { kind: router, at: [4, 0.6], config: "hostname R1\nint g0/0\nip address 10.5.0.1 255.255.255.0" }
+    cables: [PC1 SW1, "SW1 R1:g0/0"]
+  goals: [{ check: { ping: PC1 R1 }, say: [PC1 reaches its gateway., يصل PC1 إلى بوابته.] }]
+  hints: [["`show ip interface brief` on R1.", "`show ip interface brief` على R1."], ["Administratively down means: switched off by a person.", "عبارة administratively down تعني: أوقفه شخص."]]
+  fix: [{ on: R1, run: "int g0/0\nno shutdown" }]
+  why: ["Router ports are off until you say `no shutdown`.", "منافذ الموجّه متوقفة حتى تكتب `no shutdown`."]
+- id: wrong-exit
+  level: 1
+  title: [The wrong exit, المخرج الخطأ]
+  story: ["Rami reaches everybody in the office, but not the branch.", "يصل Rami إلى كل من في المكتب، لكن ليس إلى الفرع."]
+  start:
+    devices:
+      Rami: { kind: pc, at: [0, 0], config: ip 172.20.1.15/24 172.20.1.254 }
+      Huda: { kind: pc, at: [0, 1.7], config: ip 172.20.1.16/24 172.20.1.1 }
+      SW1: { kind: switch, at: [1.7, 0.85] }
+      R1: { kind: router, at: [3.4, 0.85], config: "hostname R1\nint g0/0\nip address 172.20.1.1 255.255.255.0\nno shut\nint g0/1\nip address 172.20.2.1 255.255.255.0\nno shut" }
+      Branch: { kind: server, at: [5, 0.85], config: ip 172.20.2.20/24 172.20.2.1 }
+    cables: [Rami SW1, Huda SW1, "SW1 R1:g0/0", "R1:g0/1 Branch"]
+  goals: [{ check: { ping: Rami Branch }, say: [Rami reaches the branch., يصل Rami إلى الفرع.] }]
+  hints: [["Huda works. What is different?", "Huda تعمل. ما الفرق؟"], ["Look at both default gateways.", "انظر إلى البوابتين الافتراضيتين."]]
+  fix: [{ on: Rami, run: ip 172.20.1.15/24 172.20.1.1 }]
+  why: ["Comparing with a PC that works is the fastest test there is.", "المقارنة بحاسوب يعمل هي أسرع اختبار."]
+- id: half-a-street
+  level: 2
+  title: [Half a street, نصف شارع]
+  story: ["Two PCs with neighbouring addresses do not hear each other.", "حاسوبان بعنوانين متجاورين لا يسمع أحدهما الآخر."]
+  start:
+    devices:
+      A: { kind: pc, at: [0, 0.6], config: ip 10.8.0.120/25 }
+      B: { kind: pc, at: [4, 0.6], config: ip 10.8.0.130/24 }
+      SW1: { kind: switch, at: [2, 0.6] }
+    cables: [A SW1, B SW1]
+  goals: [{ check: { ping: A B }, say: [A and B talk again., يتحدث A وB مجددًا.] }]
+  hints: [["Where does a `/25` end?", "أين تنتهي `/25`؟"], ["`/25` stops at 127, and B is 130.", "تتوقف `/25` عند 127، وعنوان B هو 130."]]
+  fix: [{ on: A, run: ip 10.8.0.120/24 }]
+  why: ["A thought B lived elsewhere. All neighbours need the same mask.", "ظن A أن B يسكن في مكان آخر. كل الجيران يحتاجون القناع نفسه."]
+- id: port-five
+  level: 2
+  title: [Desk number five, المكتب رقم خمسة]
+  story: ["Salma moved to a new desk. Since then she has no files.", "انتقلت Salma إلى مكتب جديد. ومنذ ذلك الحين بلا ملفات."]
+  start:
+    devices:
+      Salma: { kind: pc, at: [0, 0], config: ip 10.0.30.15/24 }
+      Tarek: { kind: pc, at: [0, 1.7], config: ip 10.0.30.16/24 }
+      SW1: { kind: switch, at: [2, 0.85], config: "hostname SW1\nvlan 30\nname DESIGN\nint range fa0/1-2\nswitchport mode access\nswitchport access vlan 30" }
+      Files: { kind: server, at: [4, 0.85], config: ip 10.0.30.2/24 }
+    cables: ["Salma SW1:fa0/5", "Tarek SW1:fa0/1", "Files SW1:fa0/2"]
+  goals: [{ check: { ping: Salma Files }, say: [Salma reaches the files., تصل Salma إلى الملفات.] }]
+  hints: [["`show vlan brief` on SW1.", "`show vlan brief` على SW1."], ["Which VLAN has port Fa0/5?", "في أي VLAN يقع المنفذ Fa0/5؟"]]
+  fix: [{ on: SW1, run: "int fa0/5\nswitchport mode access\nswitchport access vlan 30" }]
+  why: ["The person moved, the VLAN did not.", "انتقلت هي ولم تنتقل VLAN معها."]
+- id: forgotten-vlan
+  level: 2
+  title: [The forgotten VLAN, الشبكة المنسية]
+  story: ["Somebody added a VLAN to the trunk yesterday. Now the warehouse is dark.", "أضاف أحدهم VLAN إلى الجذع أمس. والآن المستودع بلا اتصال."]
+  start:
+    devices:
+      Office: { kind: pc, at: [0, 0.6], config: ip 10.0.10.5/24 }
+      SW1: { kind: switch, at: [1.5, 0.6], config: "hostname SW1\nvlan 10\nvlan 40\nint fa0/1\nswitchport mode access\nswitchport access vlan 10\nint g0/1\nswitchport mode trunk\nswitchport trunk allowed vlan 40" }
+      SW2: { kind: switch, at: [3.5, 0.6], config: "hostname SW2\nvlan 10\nvlan 40\nint fa0/1\nswitchport mode access\nswitchport access vlan 10\nint g0/1\nswitchport mode trunk" }
+      Warehouse: { kind: pc, at: [5, 0.6], config: ip 10.0.10.9/24 }
+    cables: ["Office SW1:fa0/1", "SW1:g0/1 SW2:g0/1", "SW2:fa0/1 Warehouse"]
+  goals:
+    - { check: { ping: Office Warehouse }, say: [Office reaches Warehouse., يصل Office إلى Warehouse.] }
+    - { check: { config: [SW1, "allowed vlan (.*40|10,40|all)|^interface GigabitEthernet0/1\\n switchport mode trunk\\n!"] }, say: ["VLAN 40 may still pass.", "تبقى VLAN 40 مسموحة."] }
+  hints: [["`show interfaces trunk` on both switches.", "`show interfaces trunk` على المبدّلين."], ["The word **add** was missing.", "كانت كلمة **add** ناقصة."]]
+  fix: [{ on: SW1, run: "int g0/1\nswitchport trunk allowed vlan add 10" }]
+  why: ["Without `add`, the new list replaces the old one.", "من دون `add` تحل القائمة الجديدة محل القديمة."]
+- id: one-way-road
+  level: 2
+  title: [One-way road, طريق باتجاه واحد]
+  story: ["The ping leaves Jeddah and nobody hears of it again.", "يغادر ping جدة ولا يُسمع عنه شيء بعدها."]
+  start:
+    devices:
+      Jeddah: { kind: pc, at: [0, 0.6], config: ip 10.11.0.10/24 10.11.0.1 }
+      R1: { kind: router, at: [1.6, 0.6], config: "hostname R1\nint g0/0\nip address 10.11.0.1 255.255.255.0\nno shut\nint g0/1\nip address 10.0.0.1 255.255.255.252\nno shut\nip route 10.12.0.0 255.255.255.0 10.0.0.2" }
+      R2: { kind: router, at: [3.4, 0.6], config: "hostname R2\nint g0/0\nip address 10.12.0.1 255.255.255.0\nno shut\nint g0/1\nip address 10.0.0.2 255.255.255.252\nno shut\nip route 10.11.10.0 255.255.255.0 10.0.0.1" }
+      Amman: { kind: pc, at: [5, 0.6], config: ip 10.12.0.10/24 10.12.0.1 }
+    cables: ["Jeddah R1:g0/0", "R1:g0/1 R2:g0/1", "R2:g0/0 Amman"]
+  goals: [{ check: { ping: Jeddah Amman }, say: ["Jeddah and Amman talk.", "تتحدث Jeddah مع Amman."] }]
+  hints: [["Play the film. Where does the packet stop?", "شغّل العرض. أين تتوقف الحزمة؟"], ["Read the route on R2 very slowly.", "اقرأ المسار في R2 ببطء شديد."]]
+  fix: [{ on: R2, run: ip route 10.11.0.0 255.255.255.0 10.0.0.1 }]
+  why: ["There was a route back, but to `10.11.10.0`, not `10.11.0.0`.", "كان هناك مسار عودة، لكن إلى `10.11.10.0` لا `10.11.0.0`."]
+- id: no-addresses
+  level: 2
+  title: [Nobody gets an address, لا أحد يحصل على عنوان]
+  story: ["All phones show an address that starts with 169.254.", "كل الهواتف تعرض عنوانًا يبدأ بـ 169.254."]
+  start:
+    devices:
+      Phone1: { kind: pc, at: [0, 0], config: ip dhcp }
+      Phone2: { kind: pc, at: [0, 1.7] }
+      SW1: { kind: switch, at: [2, 0.85] }
+      R1: { kind: router, at: [4, 0.85], config: "hostname R1\nint g0/0\nip address 192.168.7.1 255.255.255.0\nno shut\nip dhcp pool WIFI\nnetwork 192.168.70.0 255.255.255.0\ndefault-router 192.168.7.1" }
+    cables: [Phone1 SW1, Phone2 SW1, "SW1 R1:g0/0"]
+  goals: [{ check: { dhcp: Phone1, gateway: Phone1 192.168.7.1 }, say: [Phone1 has a real address and a gateway., لدى Phone1 عنوان حقيقي وبوابة.] }]
+  hints: [["Does the pool belong to the network of the router port?", "هل تخص المجموعة شبكة منفذ الموجّه؟"], ["`show running-config`: 70 is not 7. Then ask for an address again on the phone.", "`show running-config`: ‏70 ليست 7. ثم اطلب عنوانًا من جديد على الهاتف."]]
+  fix: [{ on: R1, run: "ip dhcp pool WIFI\nnetwork 192.168.7.0 255.255.255.0" }, { on: Phone1, run: ip dhcp }]
+  why: ["A pool only helps when it matches the network it serves.", "لا تنفع المجموعة إلا إذا طابقت الشبكة التي تخدمها."]
+- id: strict-guard
+  level: 3
+  title: [The guard is too strict, الحارس متشدد جدًا]
+  story: ["Yesterday one bad PC was blocked. Today nobody gets through.", "حُجب أمس حاسوب واحد. واليوم لا يعبر أحد."]
+  start:
+    devices:
+      Bad: { kind: pc, at: [0, 0], config: ip 10.1.1.66/24 10.1.1.1 }
+      Good: { kind: pc, at: [0, 1.7], config: ip 10.1.1.10/24 10.1.1.1 }
+      SW1: { kind: switch, at: [1.6, 0.85] }
+      R1: { kind: router, at: [3.2, 0.85], config: "hostname R1\nint g0/0\nip address 10.1.1.1 255.255.255.0\nip access-group 5 in\nno shut\nint g0/1\nip address 10.2.2.1 255.255.255.0\nno shut\naccess-list 5 deny host 10.1.1.66" }
+      Server: { kind: server, at: [4.8, 0.85], config: "ip 10.2.2.10/24 10.2.2.1\nweb Hi" }
+    cables: [Bad SW1, Good SW1, "SW1 R1:g0/0", "R1:g0/1 Server"]
+  goals:
+    - { check: { web: Good 10.2.2.10 }, say: [Good reaches the server., يصل Good إلى الخادم.] }
+    - { check: { noping: Bad Server }, say: [Bad stays out., يبقى Bad محجوبًا.] }
+  hints: [["`show access-lists`: what is not written there?", "`show access-lists`: ما الذي لم يُكتب هناك؟"], ["The invisible last line says no to all.", "السطر الأخير غير المرئي يمنع الجميع."]]
+  fix: [{ on: R1, run: access-list 5 permit any }]
+  why: ["Every list ends with an invisible “deny any”.", "كل قائمة تنتهي بـ “deny any” غير مرئي."]
+- id: silent-neighbours
+  level: 3
+  title: [Silent neighbours, جيران صامتون]
+  story: ["OSPF runs on both routers, yet they do not know each other.", "يعمل OSPF على الموجّهين لكنهما لا يتعارفان."]
+  start:
+    devices:
+      PC1: { kind: pc, at: [0, 0.6], config: ip 10.1.0.10/24 10.1.0.1 }
+      R1: { kind: router, at: [1.6, 0.6], config: "hostname R1\nint g0/0\nip address 10.1.0.1 255.255.255.0\nno shut\nint g0/1\nip address 10.9.0.1 255.255.255.252\nno shut\nrouter ospf 1\nnetwork 10.0.0.0 0.255.255.255 area 0" }
+      R2: { kind: router, at: [3.4, 0.6], config: "hostname R2\nint g0/0\nip address 10.2.0.1 255.255.255.0\nno shut\nint g0/1\nip address 10.9.0.2 255.255.255.252\nno shut\nrouter ospf 1\nnetwork 10.9.0.0 0.0.0.3 area 1\nnetwork 10.2.0.0 0.0.0.255 area 0" }
+      PC2: { kind: pc, at: [5, 0.6], config: ip 10.2.0.10/24 10.2.0.1 }
+    cables: ["PC1 R1:g0/0", "R1:g0/1 R2:g0/1", "R2:g0/0 PC2"]
+  goals:
+    - { check: { neighbors: R1 1 }, say: [R1 sees one OSPF neighbour., يرى R1 جار OSPF واحدًا.] }
+    - { check: { ping: PC1 PC2 }, say: [PC1 reaches PC2., يصل PC1 إلى PC2.] }
+  hints: [["Both ends of a link must agree. On what?", "يجب أن يتفق طرفا الرابط. على ماذا؟"], ["Compare the area numbers in both configurations.", "قارن أرقام area في الإعدادين."]]
+  fix: [{ on: R2, run: "router ospf 1\nno network 10.9.0.0 0.0.0.3 area 1\nnetwork 10.9.0.0 0.0.0.3 area 0" }]
+  why: ["Neighbours must be in the same area on their shared link.", "يجب أن يكون الجاران في المنطقة نفسها على رابطهما المشترك."]
+- id: office-offline
+  level: 3
+  title: [The office is offline, المكتب بلا إنترنت]
+  story: ["Inside, everything works. Outside, nothing. The provider says: “Our side is fine.”", "في الداخل كل شيء يعمل. وفي الخارج لا شيء. يقول المزوّد: «جهتنا سليمة.»"]
+  start:
+    devices:
+      PC1: { kind: pc, at: [0, 0.6], config: ip 192.168.1.10/24 192.168.1.1 }
+      SW1: { kind: switch, at: [1.4, 0.6] }
+      R1: { kind: router, at: [2.8, 0.6], config: "hostname R1\nint g0/0\nip address 192.168.1.1 255.255.255.0\nip nat outside\nno shut\nint g0/1\nip address 203.0.113.2 255.255.255.252\nip nat inside\nno shut\nip route 0.0.0.0 0.0.0.0 203.0.113.1\naccess-list 1 permit 192.168.1.0 0.0.0.255\nip nat inside source list 1 interface g0/1 overload" }
+      ISP: { kind: router, at: [4.3, 0.6], config: "hostname ISP\nint g0/1\nip address 203.0.113.1 255.255.255.252\nno shut\nint g0/0\nip address 198.51.100.1 255.255.255.0\nno shut" }
+      Web: { kind: server, at: [5.8, 0.6], config: "ip 198.51.100.80/24 198.51.100.1\nweb Hi" }
+    cables: [PC1 SW1, "SW1 R1:g0/0", "R1:g0/1 ISP:g0/1", "ISP:g0/0 Web"]
+  goals: [{ check: { web: PC1 198.51.100.80 }, say: [PC1 opens the website., يفتح PC1 الموقع.] }]
+  hints: [["`show ip nat translations` is empty. Why?", "قائمة `show ip nat translations` فارغة. لماذا؟"], ["Which side of R1 is inside?", "أي جهة في R1 هي الداخلية؟"]]
+  fix: [{ on: R1, run: "int g0/0\nno ip nat outside\nip nat inside\nint g0/1\nno ip nat inside\nip nat outside" }]
+  why: ["Inside and outside were swapped, so nothing was translated.", "كانت الجهتان معكوستين فلم يُترجم شيء."]
+- id: two-floors-down
+  level: 3
+  title: [Two faults at once, عطلان معًا]
+  story: ["Sales on floor 2 cannot reach Accounting. The last technician left in a hurry.", "المبيعات في الطابق 2 لا تصل إلى المحاسبة. والفني السابق غادر مستعجلًا."]
+  start:
+    devices:
+      Sales: { kind: pc, at: [0, 0], config: ip 10.0.10.5/24 10.0.10.1 }
+      Accounting: { kind: pc, at: [0, 1.7], config: ip 10.0.20.5/24 10.0.20.1 }
+      SW2: { kind: switch, at: [1.6, 0.85], config: "hostname SW2\nvlan 10\nvlan 20\nint fa0/1\nswitchport mode access\nswitchport access vlan 10\nint fa0/2\nswitchport mode access\nswitchport access vlan 20" }
+      SW1: { kind: switch, at: [3.4, 0.85], config: "hostname SW1\nvlan 10\nvlan 20\nint g0/1\nswitchport mode trunk\nint g0/2\nswitchport mode trunk" }
+      R1: { kind: router, at: [5, 0.85], config: "hostname R1\nint g0/0\nno shut\nint g0/0.10\nencapsulation dot1q 10\nip address 10.0.10.1 255.255.255.0\nint g0/0.20\nencapsulation dot1q 200\nip address 10.0.20.1 255.255.255.0" }
+    cables: ["Sales SW2:fa0/1", "Accounting SW2:fa0/2", "SW2:g0/1 SW1:g0/1", "SW1:g0/2 R1:g0/0"]
+  goals:
+    - { check: { ping: Sales 10.0.10.1 }, say: [Sales reaches its gateway., تصل Sales إلى بوابتها.] }
+    - { check: { ping: Sales Accounting }, say: [Sales reaches Accounting., تصل Sales إلى Accounting.] }
+  hints: [["Both ends of the link between the switches must be trunks.", "يجب أن يكون طرفا الرابط بين المبدّلين جذعًا."], ["On R1, read the tag of `g0/0.20`.", "على R1 اقرأ وسم `g0/0.20`."]]
+  fix: [{ on: SW2, run: "int g0/1\nswitchport mode trunk" }, { on: R1, run: "int g0/0.20\nencapsulation dot1q 20" }]
+  why: ["Fix one thing, test, then look for the next. Faults like company.", "أصلح شيئًا واحدًا ثم اختبر ثم ابحث عن التالي. الأعطال تحب الرفقة."]

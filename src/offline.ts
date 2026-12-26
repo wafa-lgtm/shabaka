@@ -1,6 +1,5 @@
 // Saves every file of the site for use without a network.
 import { signal } from '@preact/signals';
-import data from 'virtual:data';
 type State = { state: 'none' | 'idle' | 'busy' | 'ready' | 'fail'; done: number; all: number };
 const can = 'serviceWorker' in navigator && isSecureContext && import.meta.env.PROD;
 let kept = false;
@@ -12,7 +11,7 @@ async function fill(quiet: boolean) {
   try {
     await navigator.serviceWorker.ready;
     const cache = await caches.open('shabaka');
-    const files = ['./', './icon.svg', './manifest.webmanifest', './licenses.txt', ...Object.values(data.photos).map((p) => `./photos/${p.file}`), ...((await (await fetch('./offline.json')).json()) as string[]).map((f) => `./${f}`)];
+    const files = ['./', './icon.svg', './manifest.webmanifest', './licenses.txt', ...((await (await fetch('./offline.json')).json()) as string[]).map((f) => `./${f}`)];
     let done = 0;
     if (!quiet) offline.value = { state: 'busy', done, all: files.length };
     const todo = [...files];

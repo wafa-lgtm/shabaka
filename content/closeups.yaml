@@ -1,0 +1,84 @@
+# Texts for the close-up pictures. x and y are percent of the picture. photo: a page with a free photo of the real thing.
+switch:
+  alt: [The front of a switch with 24 ports, واجهة مبدّل بها 24 منفذًا]
+  photo: File:Cisco_Catalyst_2950_network_switches_in_situ_-_IMG_1076.jpg
+  spots:
+    - { x: 51, y: 38, say: ["**Ports.** One cable for each device. The number is printed next to it.", "**المنافذ.** كابل لكل جهاز، والرقم مكتوب بجانبه."] }
+    - { x: 86.500, y: 38, say: ["**Uplinks.** Faster ports that lead to another switch or a router.", "**منافذ الصعود.** أسرع، وتصل إلى مبدّل آخر أو موجّه."] }
+    - { x: 11.500, y: 38, say: ["**Lights.** Green and blinking means: a device is there and talks.", "**الأضواء.** أخضر يومض يعني: يوجد جهاز وهو يتكلم."] }
+    - { x: 4.900, y: 51, say: ["**Ears.** They hold the switch in a rack with screws.", "**الأذنان.** تثبّتان المبدّل في الخزانة بالبراغي."] }
+homerouter:
+  alt: [The back of a home router, ظهر راوتر منزلي]
+  photo: File:CISCO_Linksys_3000_router.JPG
+  spots:
+    - { x: 34, y: 84, say: ["**WAN.** The road to your internet provider.", "**WAN.** الطريق إلى مزوّد الإنترنت."] }
+    - { x: 63, y: 84, say: ["**LAN.** A small switch with four ports for your devices.", "**LAN.** مبدّل صغير بأربعة منافذ لأجهزتك."] }
+    - { x: 19.600, y: 14, say: ["**Antennas.** The access point: it turns cable into Wi-Fi.", "**الهوائيات.** نقطة الوصول: تحوّل الكابل إلى Wi-Fi."] }
+    - { x: 50, y: 47, say: ["**Inside** sits the router. It joins your home to the world.", "**في الداخل** الموجّه. يصل بيتك بالعالم."] }
+rj45:
+  alt: [A network plug from very close, مقبس شبكة عن قرب شديد]
+  photo: File:8P8C_modular_plug.JPG
+  spots:
+    - { x: 80, y: 18, say: ["**Gold contacts.** Each one must bite into its wire.", "**ملامسات ذهبية.** كل واحدة يجب أن تعضّ سلكها."] }
+    - { x: 52, y: 50, say: ["**Eight wires** in four pairs. They must reach the very end.", "**ثمانية أسلاك** في أربعة أزواج. يجب أن تصل إلى النهاية."] }
+    - { x: 46, y: 87, say: ["**Clip.** Press it to pull the plug out. If it breaks, the plug falls out.", "**المشبك.** اضغطه لسحب المقبس. إن انكسر يسقط المقبس."] }
+    - { x: 12, y: 50, say: ["**Jacket.** The plug must hold the jacket, not the thin wires.", "**الغلاف.** يجب أن يمسك المقبس الغلاف لا الأسلاك الرفيعة."] }
+fiber:
+  alt: [A fibre cable opened layer by layer, كابل ألياف مفتوح طبقة بعد طبقة]
+  photo: File:Colorful_fibers.jpg
+  spots:
+    - { x: 83, y: 50, say: ["**Core.** Glass thinner than a hair. The light runs in here.", "**اللب.** زجاج أرفع من الشعرة. الضوء يجري هنا."] }
+    - { x: 68, y: 50, say: ["**Cladding.** It works like a mirror and keeps the light inside.", "**الكسوة.** تعمل كالمرآة وتبقي الضوء في الداخل."] }
+    - { x: 35.500, y: 36, say: ["**Strong threads.** They take the pull, so the glass does not break.", "**خيوط قوية.** تتحمل الشد فلا ينكسر الزجاج."] }
+    - { x: 13, y: 34, say: ["**Jacket.** Yellow often means single-mode, for long distances.", "**الغلاف.** الأصفر يعني غالبًا single-mode للمسافات الطويلة."] }
+rack:
+  alt: [A rack with network devices, خزانة فيها أجهزة شبكة]
+  photo: File:19-inch_rackmount_Ethernet_switches_and_patch_panels.jpg
+  spots:
+    - { x: 76, y: 15, say: ["**Patch panel.** Every wall socket in the building ends here.", "**لوحة التوصيل.** كل مقابس الجدران في المبنى تنتهي هنا."] }
+    - { x: 24, y: 29, say: ["**Switch.** Short cables join the sockets to it.", "**المبدّل.** كابلات قصيرة تصل المقابس به."] }
+    - { x: 76, y: 43.500, say: ["**Router.** The door to the internet.", "**الموجّه.** الباب إلى الإنترنت."] }
+    - { x: 24, y: 61, say: ["**Servers.** Files, web pages and logins.", "**الخوادم.** ملفات وصفحات وحسابات دخول."] }
+    - { x: 76, y: 81, say: ["**UPS.** A battery that keeps all of this alive when the power fails.", "**UPS.** بطارية تبقي كل هذا يعمل عند انقطاع الكهرباء."] }
+submarine:
+  alt: [A cable on the floor of the sea, كابل في قاع البحر]
+  photo: File:Submarine_Cable_-_Ifriqiya.jpg
+  spots:
+    - { x: 38, y: 84, say: ["**Sea cable.** Almost all traffic between continents runs in glass on the sea floor.", "**كابل بحري.** تقريبًا كل البيانات بين القارات تجري في زجاج في قاع البحر."] }
+    - { x: 52, y: 29, say: ["**Cable ship.** It lays the cable and repairs it.", "**سفينة الكابلات.** تمد الكابل وتصلحه."] }
+    - { x: 8, y: 18, say: ["**Landing station.** Here the cable comes out of the sea.", "**محطة الإنزال.** هنا يخرج الكابل من البحر."] }
+console:
+  alt: [A laptop connected to the console port of a router, حاسوب محمول موصول بمنفذ console في موجّه]
+  spots:
+    - { x: 38, y: 50, say: ["**A terminal program**, such as PuTTY. Speed: 9600.", "**برنامج طرفية** مثل PuTTY. السرعة: 9600."] }
+    - { x: 62.500, y: 84, say: ["**Console cable.** Often light blue. It carries only your typing, not the network.", "**كابل console.** غالبًا أزرق فاتح. يحمل كتابتك فقط لا بيانات الشبكة."] }
+    - { x: 68.500, y: 36, say: ["**Console port.** It works even when the device has no address yet.", "**منفذ console.** يعمل حتى إن لم يكن للجهاز عنوان بعد."] }
+router:
+  alt: [The back of a router, ظهر موجّه]
+  photo: File:Cisco_2800_series_router_(1).jpg
+  spots:
+    - { x: 44, y: 66, say: ["**Network ports.** `G0/0` and `G0/1`. Each belongs to another network.", "**منافذ الشبكة.** `G0/0` و`G0/1`. كل منها لشبكة مختلفة."] }
+    - { x: 25.700, y: 34, say: ["**Console.** Plug your laptop in here for the first setup.", "**Console.** وصّل حاسوبك هنا للإعداد الأول."] }
+    - { x: 73, y: 45, say: ["**Slots.** Push a card in to get more ports.", "**فتحات.** أدخل بطاقة لتحصل على منافذ أكثر."] }
+    - { x: 13, y: 47, say: ["**Power switch.** Real routers have one. In Packet Tracer switch it off before you add a card.", "**زر الكهرباء.** في Packet Tracer أطفئه قبل إضافة بطاقة."] }
+ports:
+  alt: [A laptop plugs into a free socket in a lobby, حاسوب يوصل بمقبس فارغ في بهو]
+  photo: File:RJ45_Switch_Ports.jpg
+  spots:
+    - { x: 56, y: 46, say: ["**Used socket.** The front desk works here.", "**مقبس مستخدم.** الاستقبال يعمل هنا."] }
+    - { x: 71, y: 82, say: ["**Free socket.** Anybody can plug in while nobody looks.", "**مقبس فارغ.** يستطيع أي شخص التوصيل حين لا يراه أحد."] }
+    - { x: 83, y: 68, say: ["**Unknown laptop.** Without protection it is now inside your network.", "**حاسوب مجهول.** بلا حماية أصبح الآن داخل شبكتك."] }
+ap:
+  alt: [An access point on a ceiling above a desk, نقطة وصول في السقف فوق مكتب]
+  photo: File:Cisco_AP_in_NTNU_20130119.jpg
+  spots:
+    - { x: 64, y: 20, say: ["**Access point.** High and free, so the waves reach everybody.", "**نقطة الوصول.** عالية ومكشوفة لتصل الموجات إلى الجميع."] }
+    - { x: 20, y: 7, say: ["**One cable** brings data and power. That is PoE.", "**كابل واحد** يحمل البيانات والكهرباء. هذا هو PoE."] }
+    - { x: 27, y: 58, say: ["**Clients.** They share the air, so many devices make it slower.", "**الأجهزة.** تتقاسم الهواء، فكثرتها تبطئه."] }
+dc:
+  alt: [A technician between tall racks in a data centre, فني بين خزائن عالية في مركز بيانات]
+  photo: File:CERN_data_centre.jpg
+  spots:
+    - { x: 9, y: 45, say: ["**Racks.** Thousands of servers. Every one needs a network.", "**خزائن.** آلاف الخوادم، وكل واحد يحتاج إلى شبكة."] }
+    - { x: 50, y: 47, say: ["**You?** Somebody has to plug, plan and fix all this.", "**أنت؟** لا بد من شخص يوصل ويخطط ويصلح كل هذا."] }
+    - { x: 50, y: 14, say: ["**Cold air.** Machines get hot. Cooling runs day and night.", "**هواء بارد.** الأجهزة تسخن، والتبريد يعمل ليل نهار."] }

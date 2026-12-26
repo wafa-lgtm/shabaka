@@ -2,7 +2,7 @@ title: [When cables make a circle, عندما تصنع الكابلات دائر
 goal: ["You see why loops are dangerous and who prevents them.", "ترى لماذا الحلقات خطيرة ومن يمنعها."]
 minutes: 8
 steps:
-  - title: [One extra cable, for safety, كابل إضافي للأمان]
+  - title: ["One extra cable, for safety", كابل إضافي للأمان]
     say: ["Three switches in a circle. If one cable breaks, the others still work. But a circle hides a danger.", "ثلاثة مبدّلات في دائرة. إن انقطع كابل يعمل الباقي. لكن الدائرة تخفي خطرًا."]
     scene:
       type: board

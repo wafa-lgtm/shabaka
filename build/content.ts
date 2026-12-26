@@ -14,7 +14,7 @@ const read = (...p: string[]) => parse(readFileSync(join(root, ...p), 'utf8'));
 export const loadWorlds = (): any[] => read('worlds.yaml');
 export const loadMission = (id: string): any => ({ id, ...read('missions', `${id}.yaml`) });
 export const missionIds = () => loadWorlds().flatMap((w) => w.missions as string[]);
-export const loadData = () => ({ repair: read('repair.yaml'), examples: read('examples.yaml'), resources: read('resources.yaml'), work: read('work.yaml'), photos: read('photos.yaml') });
+export const loadData = () => ({ repair: read('repair.yaml'), examples: read('examples.yaml'), resources: read('resources.yaml'), work: read('work.yaml'), closeups: read('closeups.yaml') });
 export const missionFiles = () => readdirSync(join(root, 'missions')).map((f) => f.replace('.yaml', ''));
 
 export function contentPlugin(): Plugin {

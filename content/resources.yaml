@@ -1,0 +1,41 @@
+checked: 25 December 2026
+exams:
+  - name: Cisco Networking Academy badges
+    free: true
+    price: [Free, مجاني]
+    about: ["Finish a course, pass its test, and get a digital badge with your name. The best place to begin.", "أنهِ دورة وانجح في اختبارها واحصل على وسام رقمي باسمك. أفضل بداية."]
+    facts:
+      - ["Networking Basics: about 22 hours, 13 labs, also in Arabic", "Networking Basics: نحو 22 ساعة و13 تمرينًا، ومتاحة بالعربية"]
+      - ["Networking Devices and Initial Configuration: about 22 hours, 19 labs", "Networking Devices and Initial Configuration: نحو 22 ساعة و19 تمرينًا"]
+    links: [{ t: Networking Basics, u: "https://www.netacad.com/courses/networking-basics" }, { t: Network Technician path, u: "https://www.netacad.com/career-paths/network-technician" }]
+  - name: CCST Networking
+    price: [US$125, 125 دولارًا]
+    about: ["Cisco’s entry exam. It shows you know the basics and can help users.", "امتحان Cisco للمبتدئين. يثبت أنك تعرف الأساسيات وتستطيع مساعدة المستخدمين."]
+    facts: [["50 minutes, exam 100-150", "50 دقيقة، رقم الامتحان 100-150"], ["Valid for 5 years", "صالحة 5 سنوات"], ["Take it when you finish the map up to The internet", "خذه عندما تنهي الخريطة حتى «الإنترنت»"]]
+    links: [{ t: "Cisco: CCST Networking", u: "https://www.cisco.com/site/us/en/learn/training-certifications/exams/ccst-networking.html" }]
+  - name: CCNA 200-301
+    price: [US$300, 300 دولار]
+    about: ["The certificate most network job ads ask for. Plan several months of practice.", "الشهادة التي تطلبها أغلب إعلانات وظائف الشبكات. خصّص عدة أشهر للتدريب."]
+    facts: [["120 minutes, valid for 3 years", "120 دقيقة، صالحة 3 سنوات"], ["Version 1.1 ends on 2 February 2027, version 2.0 starts on 3 February 2027", "ينتهي الإصدار 1.1 في 2 فبراير 2027 ويبدأ الإصدار 2.0 في 3 فبراير 2027"]]
+    links: [{ t: "Cisco: CCNA", u: "https://www.cisco.com/site/us/en/learn/training-certifications/certifications/enterprise/ccna/exams-and-training.html" }, { t: Exam topics v1.1, u: "https://learningnetwork.cisco.com/s/ccna-exam-topics" }, { t: Exam topics v2.0, u: "https://learningnetwork.cisco.com/s/ccna-v2-exam-topics" }]
+courses:
+  - { t: Networking Basics, u: "https://www.netacad.com/courses/networking-basics", d: ["Cisco Networking Academy. Starts from zero.", "أكاديمية Cisco للشبكات. تبدأ من الصفر."], tags: [[Free, مجاني], ["22 hours", "22 ساعة"], ["Arabic too", بالعربية أيضًا]] }
+  - { t: Networking Devices and Initial Configuration, u: "https://www.netacad.com/courses/networking-devices-and-initial-configuration", d: ["The next step: switches, routers and commands.", "الخطوة التالية: المبدّلات والموجّهات والأوامر."], tags: [[Free, مجاني], ["22 hours", "22 ساعة"]] }
+  - { t: Exploring Networking with Cisco Packet Tracer, u: "https://www.netacad.com/courses/exploring-networking-cisco-packet-tracer", d: ["Hands on in the real program.", "تطبيق في البرنامج الحقيقي."], tags: [[Free, مجاني], ["3 hours", "3 ساعات"]] }
+  - { t: "HPE Juniper Networking: Learn and Certify", u: "https://www.hpe.com/us/en/services/networking/learn-certify.html", d: ["Another big maker of routers. Its “Open Learning” courses are free.", "شركة كبيرة أخرى تصنع الموجّهات. دورات “Open Learning” فيها مجانية."], tags: [[Free, مجاني]] }
+  - { t: Fortinet Training Institute, u: "https://www.fortinet.com/nse-training", d: ["Firewalls and security. Lessons are free, labs cost extra.", "الجدران النارية والأمن. الدروس مجانية والمختبرات مدفوعة."], tags: [[Free courses, دورات مجانية]] }
+  - { t: ["M3aarf: CCNA 200-301 in Arabic", "معارف: دورة CCNA 200-301 بالعربية"], u: "https://www.m3aarf.com/certificate/8327/CCNA-200-301-video", d: ["Video lessons in Arabic. The certificate is not officially accredited.", "دروس فيديو بالعربية. الشهادة ليست معتمدة رسميًا."], tags: [[Free, مجاني], [Arabic, بالعربية]] }
+tools:
+  - { t: Cisco Packet Tracer, u: "https://www.netacad.com/cisco-packet-tracer", d: ["The practice program of Cisco. Needs a free account.", "برنامج التدريب من Cisco. يحتاج إلى حساب مجاني."], tags: [["Windows, macOS, Linux", "Windows وmacOS وLinux"]] }
+  - { t: GNS3, u: "https://www.gns3.com/", d: ["Runs real network systems on your PC. For later.", "يشغّل أنظمة شبكات حقيقية على حاسوبك. لمرحلة لاحقة."], tags: [[Free, مجاني]] }
+  - { t: Wireshark, u: "https://www.wireshark.org/", d: ["Shows every packet of your own PC.", "يعرض كل حزمة في حاسوبك."], tags: [[Free, مجاني]] }
+  - { t: Cisco Learning Network, u: "https://learningnetwork.cisco.com/", d: ["Ask questions and find study groups.", "اطرح الأسئلة واعثر على مجموعات دراسة."], tags: [[Free, مجاني]] }
+official:
+  - { t: IP Addressing and Subnetting for New Users, u: "https://www.cisco.com/c/en/us/support/docs/ip/routing-information-protocol-rip/13788-3.html", d: ["The exercises from Address street.", "تمارين شارع العناوين."] }
+  - { t: Configure SSH on Routers and Switches, u: "https://www.cisco.com/c/en/us/support/docs/security-vpn/secure-shell-ssh/4145-ssh.html", d: ["Safe remote access.", "الوصول الآمن من بعيد."] }
+  - { t: Configure InterVLAN Routing with the Use of an External Router, u: "https://www.cisco.com/c/en/us/support/docs/lan-switching/inter-vlan-routing/14976-50.html", d: ["The router on a stick.", "الموجّه على عصا."] }
+  - { t: Configure and Understand STP, u: "https://www.cisco.com/c/en/us/support/docs/lan-switching/spanning-tree-protocol/5234-5.html", d: ["Loops and how to avoid them.", "الحلقات وكيف تتجنبها."] }
+  - { t: Understand OSPF, u: "https://www.cisco.com/c/en/us/support/docs/ip/open-shortest-path-first-ospf/7039-1.html", d: ["Routers that find the way.", "موجّهات تجد الطريق."] }
+  - { t: Configure Network Address Translation, u: "https://www.cisco.com/c/en/us/support/docs/ip/network-address-translation-nat/13772-12.html", d: ["The `ovrld` example.", "مثال `ovrld`."] }
+  - { t: Configure Commonly Used IP ACLs, u: "https://www.cisco.com/c/en/us/support/docs/ip/access-lists/26448-ACLsamples.html", d: ["A collection of ready access lists.", "مجموعة قوائم وصول جاهزة."] }
+  - { t: Dynamically Configuring DHCP Server Options, u: "https://www.cisco.com/c/en/us/support/docs/ip/dynamic-address-allocation-resolution/22920-dhcp-ser.html", d: ["Address pools on a router.", "مجموعات العناوين على موجّه."] }

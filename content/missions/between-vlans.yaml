@@ -2,7 +2,7 @@ title: [A router on a stick, موجّه على عصا]
 goal: ["VLANs reach each other through one router port.", "تصل شبكات VLAN بعضها ببعض عبر منفذ موجّه واحد."]
 minutes: 9
 steps:
-  - title: [One port, many doors, منفذ واحد وأبواب كثيرة]
+  - title: ["One port, many doors", منفذ واحد وأبواب كثيرة]
     say: ["Cut one router port into **sub-interfaces**. Each belongs to one VLAN and is the gateway of that VLAN.", "قسّم منفذ الموجّه إلى **منافذ فرعية**. كل واحد لشبكة VLAN واحدة وهو بوابتها."]
     scene:
       type: cast

@@ -3,7 +3,7 @@ goal: ["You have a plan for the next three months.", "لديك خطة للأشه
 minutes: 5
 steps:
   - title: [What people get paid for, ما الذي يُدفع مقابله]
-    scene: { type: photo, id: dc }
+    scene: { type: closeup, id: dc }
     say: ["Networks need hands that plug, heads that plan, and calm people at 3 in the morning.", "تحتاج الشبكات إلى أيدٍ توصّل وعقول تخطط وأشخاص هادئين في الثالثة فجرًا."]
   - match: [Who does what?, من يفعل ماذا؟]
     pairs:

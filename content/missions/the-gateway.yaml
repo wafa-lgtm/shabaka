@@ -20,7 +20,7 @@ steps:
       - { do: ["Nour pings Zaid.", "يرسل Nour رسالة ping إلى Zaid."], on: Nour, run: ping 192.168.2.10, check: { did: Nour ping 192.168.2.10, ping: Nour Zaid } }
     pt:
       - ["Two PCs, one 2911. The commands are the same.", "حاسوبان وموجّه 2911. الأوامر نفسها."]
-  - title: [Same letter, new envelope, الرسالة نفسها بمغلف جديد]
+  - title: ["Same letter, new envelope", الرسالة نفسها بمغلف جديد]
     watch: ["Go step by step and read the note under the picture. MAC changes at the router. IP stays.", "تقدّم خطوة خطوة واقرأ السطر أسفل الصورة. يتغير MAC عند الموجّه ويبقى IP."]
     send: Nour Zaid
     start: keep

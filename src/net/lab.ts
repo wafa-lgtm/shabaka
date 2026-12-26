@@ -22,7 +22,7 @@ export function build(spec: NetSpec): Net {
   for (const [id, d] of Object.entries(spec.devices)) net.add(d.kind, d.at[0], d.at[1], id);
   for (const c of spec.cables ?? []) cable(net, c);
   for (const [id, d] of Object.entries(spec.devices)) if (d.config) {
-    const bad = type(net, id, d.config, true).find((o) => /^\s*\^|^% (?!Access VLAN|Gen|The key)|^Usage|not a valid|not recognized|failed/m.test(o));
+    const bad = type(net, id, d.config, true).find((o) => /^\s*\^|^% (?!Access VLAN|Gen|The key)|^Usage|not a valid|not recognized/m.test(o));
     if (bad) throw new Error(`${id}: ${bad}`);
   }
   net.trace = [];
@@ -47,8 +47,8 @@ export function passes(live: Net, check: Check, log: string[] = []): boolean {
       case 'noping': { const ip = addr(b); return !!ip && !net.ping(a, ip).ok; }
       case 'web': return net.web(a, b).state === 'open';
       case 'noweb': return net.web(a, b).state !== 'open';
-      case 'ssh': return net.tcp(a, b, 22).state === 'open';
-      case 'notelnet': return net.tcp(a, b, 23).state !== 'open';
+      case 'ssh': return net.tcp(a, addr(b) ?? b, 22).state === 'open';
+      case 'notelnet': return net.tcp(a, addr(b) ?? b, 23).state !== 'open';
       case 'ip': return net.l3(d).some((p) => (b.includes('/') ? `${p.ip}/${p.mask!.split('.').map((x) => (+x).toString(2).replace(/0/g, '')).join('').length}` : p.ip) === b);
       case 'gateway': return d.cfg.gateway === b;
       case 'dhcp': return !!d.cfg.dhcp && !!d.cfg.ports.Ethernet0.ip && !d.cfg.ports.Ethernet0.ip.startsWith('169.254');
@@ -66,6 +66,9 @@ export function passes(live: Net, check: Check, log: string[] = []): boolean {
   });
 }
 
+/** The lines to type for a goal. An empty line stands for Enter alone. */
+export const lines = (g: { run?: string; exec?: string }) => (g.exec ?? g.run ?? '').replace(/\n$/, '').split('\n').map((l) => l.trim());
+
 /** Does what a goal asks. The page uses it for "do it for me", the checker to prove that every goal can be reached. */
 export function perform(net: Net, goal: { on?: string; run?: string; exec?: string }, log: string[] = []) {
   if (!goal.on) {
@@ -81,6 +84,6 @@ export function perform(net: Net, goal: { on?: string; run?: string; exec?: stri
   const c = new Cli(net, goal.on);
   const out: string[] = [];
   if (c.ios) c.mode = goal.exec ? 'exec' : 'config';
-  for (const l of (goal.exec ?? goal.run ?? '').split('\n')) if (l.trim()) { out.push(c.exec(l.trim()).out); if (c.last) log.push(`${goal.on} ${c.last}`); }
+  for (const l of lines(goal)) { out.push(c.exec(l).out); if (c.last) log.push(`${goal.on} ${c.last}`); }
   return out;
 }

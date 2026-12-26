@@ -2,7 +2,7 @@ title: [One cable for all teams, كابل واحد لكل الفرق]
 goal: ["You connect two floors with one trunk.", "تصل طابقين بجذع واحد."]
 minutes: 7
 steps:
-  - title: [Two floors, two teams, طابقان وفريقان]
+  - title: ["Two floors, two teams", طابقان وفريقان]
     say: ["Must every VLAN have its own cable between the floors? No. A **trunk** carries them all, with a tag on each frame.", "هل تحتاج كل VLAN إلى كابلها بين الطابقين؟ لا. **الجذع** (trunk) يحملها كلها مع وسم على كل إطار."]
     scene: { type: courier, text: ["The tag is a sticker: “I belong to VLAN 10.”", "الوسم ملصق يقول: «أنا من VLAN 10.»"] }
   - title: [Join the floors, صِل الطابقين]

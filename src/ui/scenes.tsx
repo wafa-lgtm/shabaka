@@ -5,18 +5,20 @@ import { L, lang, tr, type Bi } from '../i18n';
 import { build } from '../net/lab';
 import { int, maskOf, toIp } from '../net/ip';
 import type { Kind } from '../net/net';
-import { Courier, Portrait } from './art';
+import { Courier, Icon, Portrait } from './art';
+import { Art } from './closeups';
 import { Sim } from './Sim';
+import { beep } from './sound';
 import { T } from './text';
 
 const bin = (n: number) => n.toString(2).padStart(8, '0');
 
-export function Photo({ id, spots = [] }: { id: string; spots?: { x: number; y: number; text: Bi }[] }) {
-  const p = data.photos[id], [on, setOn] = useState<number | null>(null);
-  if (!p) return null;
-  return <figure class="photo"><div class="photo-in"><img src={`./photos/${p.file}`} alt={L(p.alt)} loading="lazy" />{spots.map((s, i) => <button type="button" class={`spot${on === i ? ' on' : ''}`} style={{ left: `${s.x}%`, top: `${s.y}%` }} aria-expanded={on === i} aria-label={L(s.text)} onClick={() => setOn(on === i ? null : i)}>{i + 1}</button>)}</div>
-    {spots.length > 0 && <p class="spot-text" role="status">{on == null ? tr('Tap a number on the photo.', 'اضغط رقمًا على الصورة.') : <><b>{on + 1}</b> <T t={spots[on].text} /></>}</p>}
-    <figcaption>{tr('Photo', 'الصورة')}: <a href={p.link} target="_blank" rel="noopener"><bdi>{p.by}</bdi></a>, <bdi>{p.license}</bdi></figcaption></figure>;
+export function Closeup({ id }: { id: string }) {
+  const p = data.closeups[id], [on, setOn] = useState<number | null>(null), [seen, setSeen] = useState<number[]>([]);
+  const open = (i: number) => { setOn(on === i ? null : i); if (!seen.includes(i)) setSeen([...seen, i]); beep('tap'); };
+  return <figure class="photo"><div class="photo-in" role="group" aria-label={L(p.alt)}><Art id={id} />{p.spots.map((s, i) => <button type="button" class={`spot${on === i ? ' on' : ''}${seen.includes(i) ? ' seen' : ''}`} style={{ left: `${s.x}%`, top: `${s.y}%` }} aria-expanded={on === i} aria-label={`${i + 1}`} onClick={() => open(i)}>{i + 1}</button>)}</div>
+    <p class="spot-text" role="status">{on == null ? tr('Tap a number in the picture.', 'اضغط رقمًا في الصورة.') : <span key={on}><b class="num">{on + 1}</b> <T t={p.spots[on].say} /></span>}</p>
+    {p.photo && <figcaption><a class="link" href={`https://commons.wikimedia.org/wiki/${encodeURI(p.photo)}`} target="_blank" rel="noopener">{tr('See a photo of a real one', 'شاهد صورة حقيقية')} <Icon name="open" size={15} /></a></figcaption>}</figure>;
 }
 
 /** Two sides talking, one line at a time. */
@@ -97,7 +99,7 @@ function Model() {
 const Cast = ({ items }: { items: { kind?: Kind; courier?: boolean; name: Bi | string; note?: Bi }[] }) => <ul class="cast">{items.map((x) => <li>{x.courier ? <Courier size={84} wave /> : <Portrait kind={x.kind!} />}<b>{L(x.name)}</b>{x.note && <span><T t={x.note} /></span>}</li>)}</ul>;
 function Flips({ items }: { items: { front: Bi | string; back: Bi }[] }) {
   const [open, setOpen] = useState<number[]>([]);
-  return <ul class="flips">{items.map((x, i) => { const on = open.includes(i); return <li><button type="button" class={on ? 'on' : ''} aria-expanded={on} onClick={() => setOpen(on ? open.filter((k) => k !== i) : [...open, i])}>{on ? <span><T t={x.back} /></span> : <b>{typeof x.front === 'string' ? <span dir="ltr">{x.front}</span> : L(x.front)}</b>}</button></li>; })}</ul>;
+  return <ul class="flips">{items.map((x, i) => { const on = open.includes(i); return <li><button type="button" class={on ? 'on' : ''} aria-expanded={on} onClick={() => setOpen(on ? open.filter((k) => k !== i) : [...open, i])}>{on ? <span><T t={x.back} /></span> : <b>{typeof x.front === 'string' ? <span dir="ltr">{x.front}</span> : L(x.front)}</b>}{!on && <small>{tr('Tap me', 'اضغطني')}</small>}</button></li>; })}</ul>;
 }
 const Code = ({ lines }: { lines: { cmd: string; say?: Bi }[] }) => <ol class="code" dir="ltr">{lines.map((x) => <li><code>{x.cmd}</code>{x.say && <span dir={lang.value === 'ar' ? 'rtl' : 'ltr'}><T t={x.say} /></span>}</li>)}</ol>;
 const Address = ({ ip, len }: { ip: string; len: number }) => { const k = Math.round(len / 8), o = ip.split('.'); return <div class="addr" dir="ltr"><span class="net">{o.slice(0, k).join('.')}.<small dir="auto">{tr('street = network', 'الشارع = الشبكة')}</small></span><span class="host">{o.slice(k).join('.')}<small dir="auto">{tr('house = device', 'البيت = الجهاز')}</small></span></div>; };
@@ -111,12 +113,12 @@ function Plug() {
 function Board({ net }: { net: Spec }) { const [n] = useState(() => build(net)); return <Sim net={n} log={[]} watch />; }
 const Pic = ({ mood, text }: { mood?: 'happy' | 'sad'; text?: Bi }) => <div class="hello-courier"><Courier size={150} wave mood={mood ?? 'happy'} />{text && <p class="bubble"><T t={text} /></p>}</div>;
 
-export const SCENES = ['courier', 'cast', 'photo', 'ladder', 'layers', 'stairs', 'bits', 'mask', 'split', 'wifi', 'ip6', 'model', 'flips', 'code', 'address', 'table', 'plug', 'board'];
+export const SCENES = ['courier', 'cast', 'closeup', 'ladder', 'layers', 'stairs', 'bits', 'mask', 'split', 'wifi', 'ip6', 'model', 'flips', 'code', 'address', 'table', 'plug', 'board'];
 export function SceneView({ scene: s }: { scene: Scene }) {
   switch (s.type) {
     case 'courier': return <Pic mood={s.mood} text={s.text} />;
     case 'cast': return <Cast items={s.items} />;
-    case 'photo': return <Photo id={s.id} spots={s.spots} />;
+    case 'closeup': return <Closeup id={s.id} />;
     case 'ladder': return <Ladder left={s.left} right={s.right} rows={s.rows} />;
     case 'layers': return <Layers />;
     case 'stairs': return <Stairs />;

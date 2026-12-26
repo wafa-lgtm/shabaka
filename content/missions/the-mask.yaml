@@ -18,13 +18,13 @@ steps:
       items:
         - { front: [First, الأول], back: ["The name of the network itself: `192.168.1.0`", "اسم الشبكة نفسها: `192.168.1.0`"] }
         - { front: [Last, الأخير], back: ["The broadcast, for everyone: `192.168.1.255`", "البث إلى الجميع: `192.168.1.255`"] }
-  - match: [Same mask, two spellings, القناع نفسه بكتابتين]
+  - match: ["Same mask, two spellings", القناع نفسه بكتابتين]
     pairs:
       - ["/8", "255.0.0.0"]
       - ["/16", "255.255.0.0"]
       - ["/24", "255.255.255.0"]
       - ["/30", "255.255.255.252"]
-  - title: [Different masks, big trouble, أقنعة مختلفة ومشكلة كبيرة]
+  - title: ["Different masks, big trouble", أقنعة مختلفة ومشكلة كبيرة]
     net: ["Both addresses look fine. The mask of one PC is too small, so it thinks the other lives far away.", "العنوانان سليمان ظاهريًا. لكن قناع أحد الحاسوبين ضيّق، فيظن أن الآخر بعيد."]
     start:
       devices: { Hana: { kind: pc, at: [0, 0], config: ip 192.168.1.10/28 }, Karim: { kind: pc, at: [4, 0], config: ip 192.168.1.100/24 }, SW1: { kind: switch, at: [2, 0.8] } }

@@ -1,0 +1,92 @@
+version: ["Ready before 2 February 2027? Take 1.1 now. Otherwise study for 2.0. Most of the content is the same, so nothing you learn here is lost.", "ستكون جاهزًا قبل 2 فبراير 2027؟ خذ 1.1 الآن. وإلا فادرس للإصدار 2.0. أغلب المحتوى مشترك، فلا يضيع ما تتعلمه هنا."]
+weights:
+  - name: CCNA 1.1
+    parts:
+      - [[Network fundamentals, أساسيات الشبكات], 20]
+      - [[Network access, الوصول إلى الشبكة], 20]
+      - [[IP connectivity, التوجيه], 25]
+      - [[IP services, خدمات IP], 10]
+      - [[Security, الأمن], 15]
+      - [["Automation", "الأتمتة"], 10]
+  - name: CCNA 2.0
+    parts:
+      - [["Infrastructure and connectivity", "البنية والاتصال"], 25]
+      - [["Switching and access", "التبديل والوصول"], 25]
+      - [["IP routing", "التوجيه"], 20]
+      - [["Services and security", "الخدمات والأمن"], 20]
+      - [["AI, operations, management", "الذكاء الاصطناعي والتشغيل والإدارة"], 10]
+weightNote: ["The 1.1 numbers come from Cisco. The 2.0 numbers come from training companies, so compare them with Cisco’s own topic list. This map covers most topics of both, but not automation, cloud and AI.", "أرقام 1.1 من Cisco. أما أرقام 2.0 فمن شركات تدريب، فقارنها بقائمة Cisco. تغطي هذه الخريطة أغلب مواضيع الإصدارين، ما عدا الأتمتة والسحابة والذكاء الاصطناعي."]
+jobsLead: ["Most people start with cables and helpdesk, not with a big title. That is normal, and it goes up from there.", "أغلب الناس يبدؤون بالكابلات والدعم الفني لا بلقب كبير. هذا طبيعي، ثم تصعد من هناك."]
+titles:
+  - { name: [IT support, دعم فني], does: ["Helps users, resets passwords, checks cables.", "يساعد المستخدمين ويعيد كلمات المرور ويفحص الكابلات."], needs: ["Places 1–3, CCST helps", "الأماكن 1–3، وشهادة CCST تفيد"] }
+  - { name: [Network technician, فني شبكات], does: ["Pulls cables, mounts racks, replaces switches.", "يمد الكابلات ويركّب الخزائن ويبدّل المبدّلات."], needs: ["Places 1–5, a driving licence often helps", "الأماكن 1–5، ورخصة القيادة تفيد غالبًا"] }
+  - { name: [NOC engineer, مهندس مركز مراقبة], does: ["Watches the network day and night and passes on faults.", "يراقب الشبكة ليلًا ونهارًا ويبلّغ عن الأعطال."], needs: ["Places 1–7, CCNA wanted", "الأماكن 1–7، وCCNA مطلوبة"] }
+  - { name: [Network engineer, مهندس شبكات], does: ["Plans, builds and improves whole networks.", "يخطط الشبكات ويبنيها ويحسّنها."], needs: ["CCNA plus 2–5 years of work", "شهادة CCNA مع 2–5 سنوات خبرة"] }
+payWarning: ["**Pay numbers are rough.** Websites guess from few answers and disagree a lot. Before you ask for a number, read ten current ads in your city.", "**أرقام الأجور تقريبية.** المواقع تخمّن من إجابات قليلة وتختلف كثيرًا. قبل أن تطلب رقمًا، اقرأ عشرة إعلانات حالية في مدينتك."]
+regions:
+  - name: ["Saudi Arabia, UAE and the Gulf", "السعودية والإمارات والخليج"]
+    points:
+      - ["Many ads ask for CCNA **and** 2 to 5 years of work. Search for “junior”, “technician” and “support” to find the first step.", "إعلانات كثيرة تطلب CCNA **و**خبرة من سنتين إلى خمس. ابحث بكلمات junior وtechnician وsupport لتجد أول خطوة."]
+      - ["Saudi Arabia, beginner engineer: one estimate says about SAR 170,000 a year. Many first jobs pay less.", "السعودية، مهندس مبتدئ: أحد التقديرات نحو 170 ألف ريال سنويًا. وكثير من الوظائف الأولى أقل."]
+      - ["UAE, engineer with some years of work: about AED 120,000 to 240,000 a year.", "الإمارات، مهندس لديه سنوات خبرة: نحو 120 إلى 240 ألف درهم سنويًا."]
+      - ["Good English opens more doors, because many teams are international.", "الإنجليزية الجيدة تفتح أبوابًا أكثر، لأن فرقًا كثيرة دولية."]
+    links: [{ t: Bayt, u: "https://www.bayt.com/" }, { t: GulfTalent, u: "https://www.gulftalent.com/" }, { t: Naukrigulf, u: "https://www.naukrigulf.com/network-engineer-jobs" }, { t: LinkedIn Jobs, u: "https://www.linkedin.com/jobs/" }]
+  - name: ["Egypt, Jordan, Morocco, Iraq", "مصر والأردن والمغرب والعراق"]
+    points:
+      - ["Internet providers, call centres, banks and hospitals hire most beginners.", "مزوّدو الإنترنت ومراكز الاتصال والبنوك والمستشفيات توظف أغلب المبتدئين."]
+      - ["Egypt: guesses for a first job run from about EGP 120,000 to 320,000 a year. That gap shows how weak the numbers are.", "مصر: تتراوح التقديرات لأول وظيفة بين نحو 120 و320 ألف جنيه سنويًا. هذا الفرق يبين ضعف الأرقام."]
+      - ["Morocco: about MAD 100,000 to 175,000 a year for an engineer. Jordan: about JOD 16,500 in the middle of a career.", "المغرب: نحو 100 إلى 175 ألف درهم سنويًا للمهندس. الأردن: نحو 16,500 دينار في منتصف المسيرة."]
+      - ["We found no reliable numbers for Iraq.", "لم نجد أرقامًا موثوقة للعراق."]
+    links: [{ t: Wuzzuf, u: "https://wuzzuf.net/" }, { t: Akhtaboot, u: "https://www.akhtaboot.com/" }, { t: Rekrute, u: "https://www.rekrute.com/" }, { t: Bayt, u: "https://www.bayt.com/" }]
+  - name: [Remote and abroad, عن بعد وفي الخارج]
+    points:
+      - ["Cables need hands on site, so fully remote first jobs are rare. NOC and support jobs are the best chance.", "الكابلات تحتاج إلى يد في الموقع، لذلك الوظائف الأولى عن بعد نادرة. وظائف NOC والدعم أفضل فرصة."]
+      - ["For comparison: the typical network administrator in the USA earned US$99,130 a year in May 2025.", "للمقارنة: كان الأجر الأوسط لمدير الشبكات في أمريكا 99,130 دولارًا سنويًا في مايو 2025."]
+      - ["Beginners on Upwork ask for about US$10 to 25 an hour. Asking is not the same as getting.", "يطلب المبتدئون على Upwork نحو 10 إلى 25 دولارًا في الساعة. والطلب لا يعني الحصول."]
+    links: [{ t: Upwork, u: "https://www.upwork.com/freelance-jobs/network-engineering/" }, { t: LinkedIn Jobs, u: "https://www.linkedin.com/jobs/" }]
+    sources: [{ t: U.S. Bureau of Labor Statistics, u: "https://www.bls.gov/ooh/computer-and-information-technology/network-and-computer-systems-administrators.htm" }]
+freeLead: ["Small shops, clinics and homes need a network, but not a full-time engineer. That is your chance.", "المتاجر الصغيرة والعيادات والبيوت تحتاج إلى شبكة لا إلى مهندس بدوام كامل. هذه فرصتك."]
+services:
+  - { name: [Fix the Wi-Fi, إصلاح Wi-Fi], what: ["Find dead corners, move or add an access point, choose channels.", "جد الزوايا الميتة وانقل نقطة وصول أو أضف واحدة واختر القنوات."], where: [Wi-Fi without tears, Wi-Fi بلا دموع], mission: wifi }
+  - { name: [Guest network, شبكة ضيوف], what: ["Cafés and clinics: guests online, business data safe.", "للمقاهي والعيادات: الضيوف متصلون والبيانات آمنة."], where: [Build a whole company, ابنِ شركة كاملة], mission: company-network }
+  - { name: [Cable a small office, تمديد مكتب صغير], what: ["Pull and test cables, tidy the cabinet, label everything.", "مدّ الكابلات واختبرها ورتّب الخزانة وضع ملصقات."], where: [Cables and plugs, الكابلات والمقابس], mission: cables-and-plugs }
+  - { name: [Find the fault, كشف الأعطال], what: ["“The internet is slow.” You find out why, in order.", "«الإنترنت بطيء.» أنت تكتشف السبب بترتيب."], where: [Find the fault, اعثر على العطل], mission: find-the-fault }
+  - { name: [Teach beginners, تعليم المبتدئين], what: ["Explain Packet Tracer to students. Do not do their exams for them.", "اشرح Packet Tracer للطلاب. ولا تحل امتحاناتهم عنهم."], where: [Your first commands, أوامرك الأولى], mission: first-commands }
+  - { name: [Drawings and documents, رسوم ووثائق], what: ["Draw the network a company already has. Works remotely.", "ارسم الشبكة الموجودة لدى شركة. يمكن عن بعد."], where: [Build a whole company, ابنِ شركة كاملة], mission: company-network }
+freeSteps:
+  - { t: [Practise at home, تدرّب في البيت], d: ["Improve your own Wi-Fi and write down before and after.", "حسّن شبكة بيتك ودوّن قبل وبعد."] }
+  - { t: [Help one person for free, ساعد شخصًا مجانًا], d: ["A relative or a small shop. Ask for one honest sentence you may show.", "قريب أو متجر صغير. اطلب جملة صادقة يمكنك عرضها."] }
+  - { t: [Offer one clear thing, اعرض شيئًا واحدًا واضحًا], d: ["“Guest Wi-Fi for cafés, done in one day” sells better than “networking”.", "«شبكة ضيوف للمقاهي في يوم واحد» تُباع أفضل من «شبكات»."] }
+  - { t: [Ask before you price, اسأل قبل أن تسعّر], d: ["How many people? Which devices? What must never stop?", "كم شخصًا؟ أي أجهزة؟ ما الذي يجب ألا يتوقف؟"] }
+  - { t: [Price the whole job, سعّر العمل كاملًا], d: ["Hours × your hourly rate + devices + travel + a little for surprises. Write it down and let the customer agree first.", "الساعات × سعر ساعتك + الأجهزة + التنقل + القليل للمفاجآت. اكتبه واحصل على الموافقة أولًا."] }
+  - { t: [Hand it over well, سلّم جيدًا], d: ["A drawing, a test in front of the customer, the passwords, an invoice.", "رسم واختبار أمام العميل وكلمات المرور وفاتورة."] }
+  - { t: [Offer to look after it, اعرض المتابعة], d: ["A small monthly fee for checks and updates makes a steady income.", "رسم شهري صغير للفحص والتحديث يعطي دخلًا ثابتًا."] }
+rules:
+  - ["Touch a network only with written permission of its owner.", "لا تلمس شبكة إلا بإذن مكتوب من صاحبها."]
+  - ["Save the old settings before you change anything.", "احفظ الإعدادات القديمة قبل أي تغيير."]
+  - ["Do not keep customers’ passwords longer than you need them.", "لا تحتفظ بكلمات مرور العملاء أكثر من الحاجة."]
+  - ["Leave the mains power, 230 volts, to an electrician.", "اترك كهرباء 220 فولت للكهربائي."]
+  - ["Ask about licences and taxes in your country before you start a business.", "اسأل عن التراخيص والضرائب في بلدك قبل بدء العمل."]
+  - ["Say “I do not know yet, I will check”. Customers trust that.", "قل «لا أعرف بعد، سأتحقق». العملاء يثقون بهذا."]
+portfolio:
+  - { t: [Pick three networks, اختر ثلاث شبكات], d: ["The dental clinic, the office with two VLANs, and three cities with OSPF.", "عيادة الأسنان، والمكتب بشبكتي VLAN، والمدن الثلاث مع OSPF."] }
+  - { t: [Build them in Packet Tracer, ابنها في Packet Tracer], d: ["Save the `.pkt` files with clear names.", "احفظ ملفات `.pkt` بأسماء واضحة."] }
+  - { t: [Make one page for each, اكتب صفحة لكل واحدة], d: ["What the customer wanted, a drawing, the main settings, and how you tested it.", "ما أراده العميل، ورسم، وأهم الإعدادات، وكيف اختبرتها."] }
+  - { t: [Put them online, انشرها], d: ["A free GitHub page or LinkedIn. Never publish real passwords or real customers’ addresses.", "صفحة GitHub مجانية أو LinkedIn. لا تنشر أبدًا كلمات مرور أو عناوين عملاء حقيقيين."] }
+  - { t: [Put the link at the top of your CV, ضع الرابط أعلى سيرتك], d: ["One page is enough for a beginner.", "صفحة واحدة تكفي للمبتدئ."] }
+skills:
+  - ["Set up VLANs and trunks on Cisco switches", "إعداد شبكات VLAN والجذوع على مبدّلات Cisco"]
+  - ["Configure static routes and OSPF between three routers", "إعداد مسارات ثابتة وOSPF بين ثلاثة موجّهات"]
+  - ["Plan IP subnets, for example five networks out of one /24", "تخطيط الشبكات الفرعية، مثل خمس شبكات من /24 واحدة"]
+  - ["Configure DHCP, NAT and access lists for a small office", "إعداد DHCP وNAT وقوائم الوصول لمكتب صغير"]
+  - ["Secure devices with SSH and port security", "تأمين الأجهزة بـ SSH وحماية المنافذ"]
+  - ["Find faults step by step with ping, tracert and show commands", "كشف الأعطال خطوة بخطوة بـ ping وtracert وأوامر show"]
+interview:
+  - { q: ["What happens when you type a web address and press Enter?", "ماذا يحدث عندما تكتب عنوان موقع وتضغط Enter؟"], a: ["The PC asks DNS for the IP address. It finds the MAC address of its gateway with ARP. Then comes the TCP handshake, encryption, and the request for the page. Routers pass it on, and NAT changes the private address on the way out.", "يسأل الحاسوب DNS عن عنوان IP. ويجد عنوان MAC للبوابة عبر ARP. ثم تأتي مصافحة TCP والتشفير وطلب الصفحة. تمرره الموجّهات، ويغيّر NAT العنوان الخاص عند الخروج."] }
+  - { q: ["Switch or router: what is the difference?", "ما الفرق بين المبدّل والموجّه؟"], a: ["A switch joins devices inside one network and looks at MAC addresses. A router joins networks and looks at IP addresses.", "المبدّل يصل أجهزة داخل شبكة واحدة وينظر إلى MAC. والموجّه يصل الشبكات وينظر إلى IP."] }
+  - { q: ["A user has no internet. What do you do?", "مستخدم بلا إنترنت. ماذا تفعل؟"], a: ["Ask what changed and who else has the problem. Then climb: cable, IP address, gateway, an address outside, and last a name.", "اسأل ما الذي تغيّر ومن غيره يعاني. ثم اصعد: الكابل، عنوان IP، البوابة، عنوان خارجي، وأخيرًا اسم."] }
+  - { q: ["Why do we use VLANs?", "لماذا نستخدم VLAN؟"], a: ["To separate teams on the same switches: safer, less broadcast, easier to manage.", "لفصل الفرق على المبدّلات نفسها: أكثر أمانًا وأقل بثًا وأسهل إدارة."] }
+  - { q: ["How many hosts fit in a /26?", "كم جهازًا تتسع له /26؟"], a: ["62. That is 64 addresses minus the network and the broadcast.", "62. أي 64 عنوانًا ناقص عنوان الشبكة والبث."] }
+  - { q: ["What does spanning tree do?", "ماذا تفعل الشجرة الممتدة؟"], a: ["It closes spare links so that frames cannot run in circles, and opens them when another link fails.", "تغلق الروابط الاحتياطية حتى لا تدور الإطارات، وتفتحها عندما ينقطع رابط آخر."] }
+  - { q: ["TCP or UDP for a voice call?", "TCP أم UDP للمكالمة الصوتية؟"], a: ["UDP. A late piece of sound is useless, so sending it again does not help.", "UDP. قطعة الصوت المتأخرة بلا فائدة، فإعادة إرسالها لا تنفع."] }
+  - { q: ["Tell me about something you built.", "حدثني عن شيء بنيته."], a: ["Use one of your three networks: what was needed, what you did, what went wrong, how you tested it.", "استخدم إحدى شبكاتك الثلاث: ما المطلوب، وماذا فعلت، وما الذي تعطّل، وكيف اختبرته."] }

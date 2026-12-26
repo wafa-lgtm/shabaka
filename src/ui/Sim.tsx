@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useReducer, useRef, useState } from 'preact/hooks';
 import { L, lang, tr, type Bi } from '../i18n';
 import { Cli, setAddress } from '../net/cli';
-import { perform as performLab } from '../net/lab';
+import { lines, perform as performLab } from '../net/lab';
 import { shortName } from '../net/names';
 import type { Drop, Event, Kind, Net } from '../net/net';
 import * as show from '../net/show';
@@ -117,7 +117,7 @@ export function Sim({ net, log, onChange, build = false, open, api, watch }: { n
         const t = term(g.on);
         t.cli = new Cli(net, g.on);
         if (t.cli.ios) t.cli.mode = g.exec ? 'exec' : 'config';
-        for (const l of (g.exec ?? g.run ?? '').split('\n')) if (l.trim()) play(g.on, l.trim());
+        for (const l of lines(g)) play(g.on, l);
       }
       changed();
     },
@@ -171,15 +171,16 @@ export function Sim({ net, log, onChange, build = false, open, api, watch }: { n
           const k = curve(net, i), a = net.dev(c.a), b = net.dev(c.b);
           const live = net.isUp(a, c.ap);
           const blocked = (d: typeof a, p: string) => d.kind === 'switch' && Object.keys(d.cfg.vlans).some((v) => net.isBlocked(d, p, +v));
-          const dot = Math.min(.42, 56 / k.len), name = Math.min(.46, 74 / k.len);
+          // Labels keep clear of the name and address under a device, and stand beside steep cables.
+          const end = (d: typeof a, from: number) => { const [x, y] = k.at(from), [u, v] = k.at(1 - from), steep = Math.abs(v - y) > Math.abs(u - x) * .7, far = steep && v > y ? (d.kind === 'pc' || d.kind === 'server' ? 80 : 66) : 56, t = Math.min(.42, far / k.len), n = Math.min(.46, (far + (steep ? 6 : 18)) / k.len), side = u - x < 0 === v > y ? 1 : -1; return { t: Math.abs(from - t), n: Math.abs(from - n), dx: steep ? 12 * side : 0, dy: steep ? 4 : -9, anchor: steep ? (side > 0 ? 'start' : 'end') : 'middle' }; };
           return <g key={`${c.a}${c.ap}${c.b}${c.bp}`} class={`wire${live ? ' live' : ''}${wire === i ? ' on' : ''}`} onClick={() => { if (!watch) { setWire(i); setChosen(null); } }}>
             <path d={k.d} class="hit" /><path d={k.d} class="case" /><path d={k.d} class="core" />
-            {([[a, c.ap, dot, name], [b, c.bp, 1 - dot, 1 - name]] as const).map(([d, p, t, n]) => { const [x, y] = k.at(t), [nx, ny] = k.at(n); return <g><circle cx={x} cy={y} r="6" class={!live ? 'down' : blocked(d, p) ? 'hold' : 'up'}><title>{`${d.id} ${p}`}</title></circle>{(d.kind === 'router' || d.kind === 'switch') && <text x={nx} y={ny - 9} class="port">{shortName(p)}</text>}</g>; })}
+            {([[a, c.ap, 0], [b, c.bp, 1]] as const).map(([d, p, from]) => { const e = end(d, from), [x, y] = k.at(e.t), [nx, ny] = k.at(e.n); return <g><circle cx={x} cy={y} r="6" class={!live ? 'down' : blocked(d, p) ? 'hold' : 'up'}><title>{`${d.id} ${p}`}</title></circle>{(d.kind === 'router' || d.kind === 'switch') && <text x={nx + e.dx} y={ny + e.dy} text-anchor={e.anchor} class="port">{shortName(p)}</text>}</g>; })}
           </g>;
         })}
         {[...net.devices.values()].map((d) => { const ip = d.kind === 'pc' || d.kind === 'server' ? d.cfg.ports.Ethernet0.ip : undefined; return <g key={d.id} transform={`translate(${d.x * U} ${d.y * V})`} class={`device${chosen === d.id ? ' on' : ''}${first === d.id ? ' first' : ''}`} tabIndex={watch ? -1 : 0} role="button" aria-label={`${L(NAMES[d.kind])} ${d.id}${ip ? ` ${ip}` : ''}`}
           onPointerDown={(e) => { if (!watch) down(e, d.id); }} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { drag.current = null; }} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); touch(d.id); } }}>
-          <ellipse cy="26" rx="40" ry="9" class="shade" /><rect x="-46" y="-40" width="92" height="96" rx="14" class="halo" />
+          <ellipse cy="26" rx="40" ry="9" class="shade" /><rect x="-46" y="-40" width="92" height="110" rx="14" class="halo" />
           <Device kind={d.kind} mood={mood(d.id)} />
           <text y="46" class="name">{d.id}</text>{ip && <text y="61" class="ip">{ip}</text>}
           {dropsNow.some((e) => e.dev === d.id) && <g class="boom" transform="translate(30 -30)"><circle r="14" /><path d="m-5 -5 10 10m0-10-10 10" /></g>}

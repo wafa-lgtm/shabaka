@@ -15,12 +15,12 @@ interface Step {
 interface Mission { id: string; title: Pair; goal: Pair; minutes: number; steps: Step[] }
 interface World { id: string; color: string; name: Pair; about: Pair; missions: { id: string; title: Pair; goal: Pair; minutes: number; official: boolean }[] }
 interface Ask { id: string; mission: string; ask: Pair; options: Txt[]; answer: number; why: Pair }
-interface Photo { file: string; alt: Pair; by: string; license: string; url: string; link: string }
+interface Closeup { alt: Pair; photo?: string; spots: { x: number; y: number; say: Pair }[] }
 interface Repair { id: string; level: number; title: Pair; story: Pair; start: Spec; goals: { check: Goal['check']; say: Pair }[]; hints: Pair[]; fix: { on?: string; run?: string }[]; why: Pair }
 interface Data {
   repair: Repair[];
   examples: { id: string; name: Pair; about: Pair; net: Spec }[];
-  photos: Record<string, Photo>;
+  closeups: Record<string, Closeup>;
   resources: { checked: string; exams: any[]; courses: any[]; tools: any[]; official: any[] };
   work: any;
 }

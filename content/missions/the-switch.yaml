@@ -2,7 +2,7 @@ title: [The switch learns, المبدّل يتعلم]
 goal: ["You connect an office and watch the switch remember.", "توصّل مكتبًا وتشاهد المبدّل وهو يتذكر."]
 minutes: 7
 steps:
-  - title: [Three PCs, one switch, ثلاثة حواسيب ومبدّل واحد]
+  - title: ["Three PCs, one switch", ثلاثة حواسيب ومبدّل واحد]
     net: ["Connect every PC to the switch. Any free port will do.", "وصّل كل حاسوب بالمبدّل. أي منفذ فارغ يصلح."]
     start:
       devices:

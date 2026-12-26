@@ -13,7 +13,7 @@ steps:
         - { to: left, tag: HELLO, say: ["I am R2, and I see you.", "أنا R2 وأراك."] }
         - { to: right, tag: MAP, say: ["These are the networks I know.", "هذه الشبكات التي أعرفها."] }
         - { to: left, tag: MAP, say: ["And these are mine. Now we both know all.", "وهذه شبكاتي. الآن كلانا يعرف الكل."] }
-  - title: [Wildcard: a mask turned around, القناع المعكوس]
+  - title: ["Wildcard: a mask turned around", القناع المعكوس]
     say: ["OSPF wants the mask backwards. Subtract each number from 255.", "يريد OSPF القناع معكوسًا. اطرح كل رقم من 255."]
     scene:
       type: table

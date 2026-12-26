@@ -1,0 +1,47 @@
+- id: office
+  name: [Small office, مكتب صغير]
+  about: [One switch and one router, مبدّل واحد وموجّه واحد]
+  net: &office
+    devices:
+      PC1: { kind: pc, at: [1, 0.4], config: ip 192.168.1.10/24 192.168.1.1 }
+      PC2: { kind: pc, at: [1, 2.2], config: ip 192.168.1.11/24 192.168.1.1 }
+      SW1: { kind: switch, at: [2.8, 1.3] }
+      R1: { kind: router, at: [4.6, 1.3], config: "hostname R1\nint g0/0\nip address 192.168.1.1 255.255.255.0\nno shut\nint g0/1\nip address 203.0.113.1 255.255.255.0\nno shut" }
+      Web: { kind: server, at: [6.4, 1.3], config: "ip 203.0.113.80/24 203.0.113.1\nweb Hello\ndns add www.test 203.0.113.80" }
+    cables: [PC1 SW1, PC2 SW1, "SW1 R1:g0/0", "R1:g0/1 Web"]
+- id: vlans
+  name: [Two teams, فريقان]
+  about: [VLANs and a router on a stick, شبكات VLAN وموجّه على عصا]
+  net:
+    devices:
+      Sales1: { kind: pc, at: [0.6, 0.2], config: ip 10.0.10.11/24 10.0.10.1 }
+      Finance1: { kind: pc, at: [0.6, 2.6], config: ip 10.0.20.11/24 10.0.20.1 }
+      SW1: { kind: switch, at: [2.2, 1.4], config: &v "vlan 10\nname SALES\nvlan 20\nname FINANCE\nint fa0/1\nswitchport mode access\nswitchport access vlan 10\nint fa0/2\nswitchport mode access\nswitchport access vlan 20\nint range g0/1-2\nswitchport mode trunk" }
+      SW2: { kind: switch, at: [4.6, 1.4], config: *v }
+      Sales2: { kind: pc, at: [6.2, 0.2], config: ip 10.0.10.12/24 10.0.10.1 }
+      Finance2: { kind: pc, at: [6.2, 2.6], config: ip 10.0.20.12/24 10.0.20.1 }
+      R1: { kind: router, at: [3.4, 3.2], config: "hostname R1\nint g0/0\nno shut\nint g0/0.10\nencapsulation dot1q 10\nip address 10.0.10.1 255.255.255.0\nint g0/0.20\nencapsulation dot1q 20\nip address 10.0.20.1 255.255.255.0" }
+    cables: ["Sales1 SW1:fa0/1", "Finance1 SW1:fa0/2", "Sales2 SW2:fa0/1", "Finance2 SW2:fa0/2", "SW1:g0/1 SW2:g0/1", "SW1:g0/2 R1:g0/0"]
+- id: ring
+  name: [Switch ring, حلقة مبدّلات]
+  about: [Spanning tree at work, الشجرة الممتدة أثناء العمل]
+  net:
+    devices:
+      S1: { kind: switch, at: [3.4, 0.3], config: "hostname S1\nspanning-tree vlan 1 root primary" }
+      S2: { kind: switch, at: [2, 2.2], config: hostname S2 }
+      S3: { kind: switch, at: [4.8, 2.2], config: hostname S3 }
+      A: { kind: pc, at: [0.4, 2.2], config: ip 10.0.0.1/24 }
+      B: { kind: pc, at: [6.4, 2.2], config: ip 10.0.0.2/24 }
+    cables: ["S1:g0/1 S2:g0/1", "S1:g0/2 S3:g0/1", "S2:g0/2 S3:g0/2", "A S2:fa0/1", "B S3:fa0/1"]
+- id: ospf
+  name: [Three cities, ثلاث مدن]
+  about: [OSPF with a spare road, مسار OSPF مع طريق احتياطي]
+  net:
+    devices:
+      Riyadh: { kind: pc, at: [0, 0.4], config: ip 10.1.0.10/24 10.1.0.1 }
+      R1: { kind: router, at: [1.6, 0.4], config: "hostname R1\nint g0/0\nip address 10.1.0.1 255.255.255.0\nno shut\nint g0/1\nip address 10.0.12.1 255.255.255.252\nno shut\nint g0/2\nip address 10.0.13.1 255.255.255.252\nno shut\nrouter ospf 1\nnetwork 10.0.0.0 0.255.255.255 area 0" }
+      R2: { kind: router, at: [5.2, 0.4], config: "hostname R2\nint g0/0\nip address 10.2.0.1 255.255.255.0\nno shut\nint g0/1\nip address 10.0.12.2 255.255.255.252\nno shut\nint g0/2\nip address 10.0.23.1 255.255.255.252\nno shut\nrouter ospf 1\nnetwork 10.0.0.0 0.255.255.255 area 0" }
+      Dubai: { kind: pc, at: [6.8, 0.4], config: ip 10.2.0.10/24 10.2.0.1 }
+      R3: { kind: router, at: [3.4, 2], config: "hostname R3\nint g0/0\nip address 10.3.0.1 255.255.255.0\nno shut\nint g0/1\nip address 10.0.13.2 255.255.255.252\nno shut\nint g0/2\nip address 10.0.23.2 255.255.255.252\nno shut\nrouter ospf 1\nnetwork 10.0.0.0 0.255.255.255 area 0" }
+      Amman: { kind: pc, at: [3.4, 3.5], config: ip 10.3.0.10/24 10.3.0.1 }
+    cables: ["Riyadh R1:g0/0", "R1:g0/1 R2:g0/1", "R1:g0/2 R3:g0/1", "R2:g0/2 R3:g0/2", "R2:g0/0 Dubai", "R3:g0/0 Amman"]

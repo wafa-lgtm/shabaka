@@ -4,8 +4,8 @@ minutes: 5
 steps:
   - title: [The world ran out, نفدت العناوين في العالم]
     say: ["IPv4 has about 4.3 billion addresses. There are more phones, cars and lamps than that. IPv6 has enough for everything.", "في IPv4 نحو 4.3 مليار عنوان. الهواتف والسيارات والمصابيح أكثر من ذلك. أما IPv6 فيكفي كل شيء."]
-    scene: { type: photo, id: submarine }
-  - title: [Long, but you can shorten it, طويل لكن يمكن اختصاره]
+    scene: { type: closeup, id: submarine }
+  - title: ["Long, but you can shorten it", طويل لكن يمكن اختصاره]
     scene: { type: ip6 }
   - ask: ["Shorten `2001:0db8:0000:0000:0000:0000:0000:0001`", "اختصر `2001:0db8:0000:0000:0000:0000:0000:0001`"]
     options: ["2001:db8::1", "2001:db8:1", "2001:db8::1::"]

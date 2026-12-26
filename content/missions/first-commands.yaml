@@ -4,7 +4,7 @@ minutes: 7
 steps:
   - title: [No screen and no mouse, بلا شاشة ولا فأرة]
     say: ["You plug a **console cable** from your laptop into the device and type. The system inside is called Cisco IOS.", "توصّل **كابل console** من حاسوبك إلى الجهاز وتكتب. النظام داخله اسمه Cisco IOS."]
-    scene: { type: photo, id: console }
+    scene: { type: closeup, id: console }
   - title: [Walk through the doors, امشِ عبر الأبواب]
     say: ["Every room allows different commands. The end of the line tells you where you are.", "كل غرفة تسمح بأوامر مختلفة. ونهاية السطر تخبرك أين أنت."]
     scene: { type: stairs }

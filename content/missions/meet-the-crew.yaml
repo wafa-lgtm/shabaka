@@ -12,7 +12,7 @@ steps:
         - { kind: server, name: [Server, خادم], note: ["Gives pages and files", "يقدّم الصفحات والملفات"] }
   - title: [This is a real switch, هذا مبدّل حقيقي]
     scene:
-      type: photo
+      type: closeup
       id: switch
   - match: [Who does what?, من يفعل ماذا؟]
     pairs:
@@ -22,7 +22,7 @@ steps:
       - [[PC, الحاسوب], ["Opens the website", "يفتح الموقع"]]
   - title: [Your box at home is three in one, جهاز بيتك ثلاثة في واحد]
     say: ["The home “router” hides a router, a small switch and a Wi-Fi access point. Companies buy them one by one.", "«راوتر» البيت يخفي موجّهًا ومبدّلًا صغيرًا ونقطة وصول Wi-Fi. أما الشركات فتشتري كل واحد وحده."]
-    scene: { type: photo, id: homerouter }
+    scene: { type: closeup, id: homerouter }
   - title: [Follow me across the city, اتبعني عبر المدينة]
     watch: ["Laila opens a page. See who touches the packet on the way.", "ليلى تفتح صفحة. انظر من يلمس الحزمة في الطريق."]
     send: Laila www.shop.test web

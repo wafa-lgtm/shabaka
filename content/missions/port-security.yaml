@@ -4,7 +4,7 @@ minutes: 7
 steps:
   - title: [A visitor finds a free socket, زائر يجد مقبسًا فارغًا]
     say: ["Every open port in a lobby is an open door into the company.", "كل منفذ مفتوح في البهو هو باب مفتوح إلى الشركة."]
-    scene: { type: photo, id: ports }
+    scene: { type: closeup, id: ports }
   - title: [Only the known PC, الحاسوب المعروف فقط]
     net: ["Let the switch remember the PC of the front desk.", "دع المبدّل يتذكر حاسوب الاستقبال."]
     start:

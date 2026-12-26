@@ -4,7 +4,7 @@ minutes: 8
 steps:
   - title: [A router out of the box, موجّه خرج من الصندوق]
     say: ["Every port is **off** and has no address. That is on purpose.", "كل المنافذ **متوقفة** وبلا عناوين. وهذا مقصود."]
-    scene: { type: photo, id: router }
+    scene: { type: closeup, id: router }
   - title: [Name it and open a port, سمِّه وافتح منفذًا]
     net: ["The office is waiting. Its PC already uses `192.168.10.1` as gateway.", "المكتب ينتظر. حاسوبه يستخدم `192.168.10.1` كبوابة."]
     start:
@@ -12,7 +12,7 @@ steps:
       cables: ["Router:g0/0 SW1:g0/1", "SW1 PC1"]
     goals:
       - { do: ["Call it `HQ`.", "سمِّه `HQ`."], on: Router, run: hostname HQ, check: { config: [Router, "^hostname HQ$"] }, tip: ["`enable`, `configure terminal`, then `hostname HQ`.", "`enable` ثم `configure terminal` ثم `hostname HQ`."] }
-      - { do: ["Give port `g0/0` the address `192.168.10.1`, mask `255.255.255.0`.", "امنح المنفذ `g0/0` العنوان `192.168.10.1` بالقناع `255.255.255.0`."], on: Router, run: "interface g0/0\nip address 192.168.10.1 255.255.255.0", check: { ip: Router 192.168.10.1/24 } }
+      - { do: ["Give port `g0/0` the address `192.168.10.1`, mask `255.255.255.0`.", "امنح المنفذ `g0/0` العنوان `192.168.10.1` بالقناع `255.255.255.0`."], on: Router, run: "interface g0/0\nip address 192.168.10.1 255.255.255.0", check: { config: [Router, "GigabitEthernet0/0\\n( .*\\n)* ip address 192.168.10.1 255.255.255.0"] } }
       - { do: ["Switch the port on: `no shutdown`", "شغّل المنفذ: `no shutdown`"], on: Router, run: "interface g0/0\nno shutdown", check: { up: Router g0/0 }, tip: ["“No” turns a command around. `no shutdown` means: do not be off.", "كلمة no تعكس الأمر. `no shutdown` تعني: لا تكن متوقفًا."] }
       - { do: [PC1 can ping the router., يستطيع PC1 إرسال ping إلى الموجّه.], on: PC1, run: ping 192.168.10.1, check: { did: PC1 ping 192.168.10.1 } }
     pt:
