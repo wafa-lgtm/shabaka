@@ -21,7 +21,7 @@ interface Data {
   repair: Repair[];
   examples: { id: string; name: Pair; about: Pair; net: Spec }[];
   closeups: Record<string, Closeup>;
-  resources: { checked: string; exams: any[]; courses: any[]; tools: any[]; official: any[] };
+  resources: { checked: Pair; exams: any[]; courses: any[]; tools: any[]; official: any[] };
   work: any;
 }
 declare module 'virtual:worlds' { const w: World[]; export default w }

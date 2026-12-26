@@ -32,13 +32,13 @@ export function Choose({ q, onAnswer, bare }: { q: { ask: Bi; options: (Bi | str
   const list = useMemo(() => shuffle(q.options.map((o, i) => ({ o, i }))), [q]);
   const [wrong, setWrong] = useState<number[]>([]), [right, setRight] = useState(false);
   const pick = (i: number) => { if (right || wrong.includes(i)) return; const good = i === q.answer; beep(good ? 'good' : 'bad'); if (good) setRight(true); else setWrong([...wrong, i]); onAnswer(good, !wrong.length); };
-  return <div class="choose"><ul>{list.map(({ o, i }) => <li><button type="button" class={right && i === q.answer ? 'yes' : wrong.includes(i) ? 'no' : ''} disabled={wrong.includes(i)} onClick={() => pick(i)}>{typeof o === 'string' ? <code dir="ltr">{o}</code> : <T t={o} />}{right && i === q.answer && <Icon name="check" />}{wrong.includes(i) && <Icon name="x" />}</button></li>)}</ul>
+  return <div class="choose"><ul>{list.map(({ o, i }) => <li><button type="button" class={right && i === q.answer ? 'yes' : wrong.includes(i) ? 'no' : ''} disabled={wrong.includes(i)} onClick={() => pick(i)}>{typeof o === 'string' ? <code dir="ltr">{o}</code> : <span><T t={o} /></span>}{right && i === q.answer && <Icon name="check" />}{wrong.includes(i) && <Icon name="x" />}</button></li>)}</ul>
     <div role="status">{right ? !bare && <p class="why"><T t={q.why} /></p> : wrong.length > 0 && <p class="again">{tr('Not this one. Try another.', 'ليست هذه. جرّب غيرها.')}</p>}</div></div>;
 }
 function Match({ pairs, onDone, onMiss }: { pairs: [Txt, Txt][]; onDone(): void; onMiss(): void }) {
   const right = useMemo(() => shuffle(pairs.map((_, i) => i)), [pairs]);
   const [a, setA] = useState<number | null>(null), [ok, setOk] = useState<number[]>([]), [bad, setBad] = useState<number | null>(null);
-  const word = (t: Txt) => (typeof t === 'string' ? <code dir="ltr">{t}</code> : <T t={t} />);
+  const word = (t: Txt) => (typeof t === 'string' ? <code dir="ltr">{t}</code> : <span><T t={t} /></span>);
   const pick = (i: number) => { if (a == null) return; if (i === a) { const n = [...ok, i]; setOk(n); setA(null); beep('good'); if (n.length === pairs.length) onDone(); } else { setBad(i); beep('bad'); onMiss(); setTimeout(() => setBad(null), 500); } };
   return <div class="match"><ul>{pairs.map((p, i) => <li><button type="button" class={ok.includes(i) ? 'yes' : a === i ? 'on' : ''} disabled={ok.includes(i)} aria-pressed={a === i} onClick={() => { setA(i); beep('tap'); }}>{word(p[0])}</button></li>)}</ul><ul>{right.map((i) => <li><button type="button" class={ok.includes(i) ? 'yes' : bad === i ? 'no' : ''} disabled={ok.includes(i)} onClick={() => pick(i)}>{word(pairs[i][1])}</button></li>)}</ul>
     <p class="quiet" role="status">{ok.length === pairs.length ? tr('All matched!', 'اكتملت كلها!') : a == null ? tr('Tap one on this side, then its partner.', 'اضغط واحدة من هذا الجانب ثم شريكتها.') : tr('Now tap its partner on the other side.', 'الآن اضغط شريكتها في الجانب الآخر.')}</p></div>;
@@ -46,7 +46,7 @@ function Match({ pairs, onDone, onMiss }: { pairs: [Txt, Txt][]; onDone(): void;
 function Order({ items, onDone, onMiss }: { items: Txt[]; onDone(): void; onMiss(): void }) {
   const pool = useMemo(() => shuffle(items.map((_, i) => i)), [items]);
   const [n, setN] = useState(0), [bad, setBad] = useState<number | null>(null);
-  const word = (t: Txt) => (typeof t === 'string' ? <code dir="ltr">{t}</code> : <T t={t} />);
+  const word = (t: Txt) => (typeof t === 'string' ? <code dir="ltr">{t}</code> : <span><T t={t} /></span>);
   const pick = (i: number) => { if (i === n) { beep('good'); setN(n + 1); if (n + 1 === items.length) onDone(); } else { setBad(i); beep('bad'); onMiss(); setTimeout(() => setBad(null), 500); } };
   return <div class="order"><ol>{items.slice(0, n).map((x) => <li>{word(x)}</li>)}</ol><ul>{pool.filter((i) => i >= n).map((i) => <li><button type="button" class={bad === i ? 'no' : ''} onClick={() => pick(i)}>{word(items[i])}</button></li>)}</ul></div>;
 }
@@ -87,7 +87,7 @@ export function Mission({ id }: { id: string }) {
   if (lost) return <main class="mission"><div class="card center"><Courier mood="sad" size={130} /><h1>{tr('This mission did not load', 'لم تُحمّل هذه المهمة')}</h1><p>{tr('Check your connection, then try again.', 'تحقق من اتصالك ثم حاول مجددًا.')}</p><a class="btn go" href="#/">{tr('Back to the map', 'العودة إلى الخريطة')}</a></div></main>;
   if (!m) return <main class="mission" aria-busy="true" />;
   const ready = solved.includes(at);
-  const s = m.steps[at], stars = miss < 2 ? 3 : miss < 5 ? 2 : 1;
+  const s = m.steps[at], tasks = m.steps.reduce((n, x) => n + (x.goals?.length ?? (x.ask || x.match || x.order || x.byte != null || x.mask != null || x.split != null ? 1 : 0)), 0), stars = miss <= Math.max(1, tasks / 5) ? 3 : miss <= Math.max(3, tasks / 2) ? 2 : 1;
   const task = !!(s.ask || s.match || s.order || s.goals || s.byte != null || s.mask != null || s.split != null);
   const move = (to: number) => { setAt(to); setSlipped(false); store.step(id, to); beep('tap'); window.speechSynthesis?.cancel(); requestAnimationFrame(() => { scrollTo({ top: 0 }); top.current?.focus({ preventScroll: true }); }); };
   const forward = () => { if (at + 1 < m.steps.length) move(at + 1); else { store.finish(id, stars); setEnd(true); beep('win'); scrollTo({ top: 0 }); } };

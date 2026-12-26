@@ -1,4 +1,4 @@
-checked: 25 December 2026
+checked: ["25 December 2026", "25 ديسمبر 2026"]
 exams:
   - name: Cisco Networking Academy badges
     free: true

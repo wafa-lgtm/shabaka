@@ -79,9 +79,9 @@ export function Sim({ net, log, onChange, build = false, open, api, watch }: { n
   const ids = [...net.devices.keys()].join();
   const box = useMemo(() => {
     const d = [...net.devices.values()];
-    if (build || !d.length) return [-U * .7, -V * .7, U * 8.4, V * 5.4];
+    if (!d.length) return [-U * .7, -V * .7, U * 6.4, V * 3.6];
     const x0 = Math.min(...d.map((v) => v.x)), x1 = Math.max(...d.map((v) => v.x)), y0 = Math.min(...d.map((v) => v.y)), y1 = Math.max(...d.map((v) => v.y));
-    const w = Math.max(x1 - x0 + 1.5, 4.2), h = Math.max(y1 - y0 + 1.55, 2.2);
+    const w = Math.max(x1 - x0 + (build ? 2.4 : 1.5), build ? 7.4 : 4.2), h = Math.max(y1 - y0 + (build ? 2 : 1.55), build ? 3.6 : 2.2);
     return [((x0 + x1) / 2 - w / 2) * U, ((y0 + y1) / 2 - h / 2 + .08) * V, w * U, h * V];
   }, [net, ids, build]);
   const changed = () => { redraw(0); onChange?.(); };
@@ -144,7 +144,10 @@ export function Sim({ net, log, onChange, build = false, open, api, watch }: { n
     redraw(0);
   };
   const up = () => { const g = drag.current; drag.current = null; if (!g) return; if (g.moved) changed(); else touch(g.id); };
-  const add = (kind: Kind) => { let x = 0, y = 0; const taken = (a: number, b: number) => [...net.devices.values()].some((d) => Math.abs(d.x - a) < .8 && Math.abs(d.y - b) < .7); while (taken(x, y) && y < 5) { x++; if (x > 7) { x = 0; y++; } } const d = net.add(kind, x, y); choose(d.id); changed(); };
+  const add = (kind: Kind) => { // Computers go above and below, switches and routers in the middle.
+    const taken = (a: number, b: number) => [...net.devices.values()].some((d) => Math.abs(d.x - a) < .85 && Math.abs(d.y - b) < .7);
+    const middle = kind === 'switch' || kind === 'router', spots = (middle ? [1.3, 3.9, 5.2] : [0, 2.6, 3.9, 5.2]).flatMap((y) => [0, 1, 2, 3, 4, 5].map((i) => [i * 2 + (middle ? 1 : 0), y] as const));
+    const [x, y] = spots.find(([a, b]) => !taken(a, b)) ?? [0, 0], d = net.add(kind, x, y); choose(d.id); changed(); };
 
   const over = movie && (!movie.ticks.length || (tick === movie.ticks.length - 1 && !playing));
   const now = movie?.ticks[tick];
@@ -178,7 +181,7 @@ export function Sim({ net, log, onChange, build = false, open, api, watch }: { n
             {([[a, c.ap, 0], [b, c.bp, 1]] as const).map(([d, p, from]) => { const e = end(d, from), [x, y] = k.at(e.t), [nx, ny] = k.at(e.n); return <g><circle cx={x} cy={y} r="6" class={!live ? 'down' : blocked(d, p) ? 'hold' : 'up'}><title>{`${d.id} ${p}`}</title></circle>{(d.kind === 'router' || d.kind === 'switch') && <text x={nx + e.dx} y={ny + e.dy} text-anchor={e.anchor} class="port">{shortName(p)}</text>}</g>; })}
           </g>;
         })}
-        {[...net.devices.values()].map((d) => { const ip = d.kind === 'pc' || d.kind === 'server' ? d.cfg.ports.Ethernet0.ip : undefined; return <g key={d.id} transform={`translate(${d.x * U} ${d.y * V})`} class={`device${chosen === d.id ? ' on' : ''}${first === d.id ? ' first' : ''}`} tabIndex={watch ? -1 : 0} role="button" aria-label={`${L(NAMES[d.kind])} ${d.id}${ip ? ` ${ip}` : ''}`}
+        {[...net.devices.values()].map((d) => { const ip = d.kind === 'pc' || d.kind === 'server' ? d.cfg.ports.Ethernet0.ip : undefined; return <g key={d.id} transform={`translate(${d.x * U} ${d.y * V})`} class={`device${chosen === d.id ? ' on' : ''}${first === d.id ? ' first' : ''}`} tabindex={watch ? -1 : 0} role="button" aria-label={`${L(NAMES[d.kind])} ${d.id}${ip ? ` ${ip}` : ''}`}
           onPointerDown={(e) => { if (!watch) down(e, d.id); }} onPointerMove={move} onPointerUp={up} onPointerCancel={() => { drag.current = null; }} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); touch(d.id); } }}>
           <ellipse cy="26" rx="40" ry="9" class="shade" /><rect x="-46" y="-40" width="92" height="110" rx="14" class="halo" />
           <Device kind={d.kind} mood={mood(d.id)} />
@@ -225,7 +228,7 @@ function pickCause(events: Event[], net: Net) { const old = net.trace; net.trace
 function Envelope({ e }: { e: Extract<Event, { hop: true }> }) {
   const f = e.frame, k = f.pkt, owner: Sort = sort(f);
   const mac = (m: string) => (m === 'ffffffffffff' ? tr('everyone', 'الجميع') : m.slice(-4));
-  return <dl class={`envelope ${owner}`} dir="ltr"><div><dt>MAC</dt><dd>{mac(f.src)} → {mac(f.dst)}</dd></div>{f.tag != null && <div><dt>VLAN</dt><dd>{f.tag}</dd></div>}{k && <div><dt>IP</dt><dd>{k.src} → {k.dst}</dd></div>}{k?.proto === 'tcp' && <div><dt>TCP</dt><dd>{k.flags} :{k.dport}</dd></div>}{k && <div><dt>TTL</dt><dd>{k.ttl}</dd></div>}</dl>;
+  return <dl class={`envelope ${owner}`} dir="ltr"><div><dt>MAC</dt><dd><bdi>{mac(f.src)}</bdi> → <bdi>{mac(f.dst)}</bdi></dd></div>{f.tag != null && <div><dt>VLAN</dt><dd>{f.tag}</dd></div>}{k && <div><dt>IP</dt><dd>{k.src} → {k.dst}</dd></div>}{k?.proto === 'tcp' && <div><dt>TCP</dt><dd>{k.flags} :{k.dport}</dd></div>}{k && <div><dt>TTL</dt><dd>{k.ttl}</dd></div>}</dl>;
 }
 
 function Address({ net, id, onDone, onDhcp }: { net: Net; id: string; onDone(): void; onDhcp(): void }) {

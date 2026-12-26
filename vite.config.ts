@@ -6,7 +6,7 @@ import { contentPlugin } from './build/content.ts';
 const extras = (): Plugin => ({
   name: 'extras', apply: 'build',
   generateBundle(_, bundle) {
-    this.emitFile({ type: 'asset', fileName: 'offline.json', source: JSON.stringify(Object.keys(bundle).filter((f) => /\.(js|css)$/.test(f))) });
+    this.emitFile({ type: 'asset', fileName: 'offline.json', source: JSON.stringify(Object.keys(bundle).filter((f) => /\.(js|css)$|-(latin|arabic)-wght.*woff2$/.test(f))) });
     const names = Object.keys(JSON.parse(readFileSync('package.json', 'utf8')).dependencies).concat('@preact/signals-core').sort();
     this.emitFile({ type: 'asset', fileName: 'licenses.txt', source: names.map((n) => `${n}\n${'='.repeat(n.length)}\n\n${readFileSync(`node_modules/${n}/LICENSE`, 'utf8').trim()}\n`).join('\n\n') });
   },

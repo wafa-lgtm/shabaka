@@ -11,7 +11,7 @@ export function Work({ id = '' }: { id?: string }) {
   return <main class="work"><header class="head"><h1>{tr('From learner to paid work', 'من متعلّم إلى عمل مدفوع')}</h1></header>
     <nav class="subnav" aria-label={tr('Work', 'العمل')}>{TABS.map(([k, n]) => <a href={href('work', k || undefined)} aria-current={k === id ? 'page' : undefined}>{L(n)}</a>)}</nav>
     {id === 'learn' ? <Learn /> : id === 'jobs' ? <Jobs /> : id === 'freelance' ? <Free /> : id === 'cv' ? <Cv /> : <Certs />}
-    <p class="quiet checked">{tr(`Checked ${r.checked}. Prices and dates change, so open the link before you decide.`, `رُوجعت في ${r.checked}. الأسعار والمواعيد تتغير، فافتح الرابط قبل أن تقرر.`)}</p></main>;
+    <p class="quiet checked">{tr(`Checked ${L(r.checked)}. Prices and dates change, so open the link before you decide.`, `رُوجعت في ${L(r.checked)}. الأسعار والمواعيد تتغير، فافتح الرابط قبل أن تقرر.`)}</p></main>;
 }
 function Certs() {
   return <><ol class="road">{r.exams.map((x: any, i: number) => <li class={x.free ? 'free' : ''}><i>{i + 1}</i><div><span class={`tag ${x.free ? 'ok' : 'pay'}`}>{L(x.price)}</span><h2><bdi>{L(x.name)}</bdi></h2><p><T t={x.about} /></p>{x.facts && <ul>{x.facts.map((f: Bi) => <li><T t={f} /></li>)}</ul>}<p>{x.links.map((l: any) => <Out u={l.u} t={l.t} />)}</p></div></li>)}</ol>

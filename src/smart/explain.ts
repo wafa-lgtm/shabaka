@@ -17,23 +17,23 @@ export const LABEL: Record<Sort, string> = { arp: 'ARP', ping: 'PING', dhcp: 'DH
 
 export function sayHop(e: Extract<Event, { hop: true }>): Bi {
   const { from: a, to: b, frame: f } = e, k = f.pkt;
-  if (f.arp) return f.arp.op === 'ask' ? [`${a} → ${b}: “Who has ${f.arp.target}? Tell me your MAC address.”`, `${a} ← ${b}: «من لديه ${f.arp.target}؟ أخبرني بعنوان MAC لديك.»`]
-    : [`${a} → ${b}: “${f.arp.ip} is here, and this is its MAC address.”`, `${a} ← ${b}: «${f.arp.ip} هنا، وهذا عنوان MAC الخاص به.»`];
+  if (f.arp) return f.arp.op === 'ask' ? [`${a} → ${b}: “Who has ${f.arp.target}? Tell me your MAC address.”`, `${a}\u200f ← \u200f${b}: «من لديه ${f.arp.target}؟ أخبرني بعنوان MAC لديك.»`]
+    : [`${a} → ${b}: “${f.arp.ip} is here, and this is its MAC address.”`, `${a}\u200f ← \u200f${b}: «${f.arp.ip} هنا، وهذا عنوان MAC الخاص به.»`];
   if (!k) return ['', ''];
   if (k.dhcp) {
     const t: Record<string, Bi> = { DISCOVER: ['“Is there a server that can give me an address?”', '«هل يوجد خادم يمنحني عنوانًا؟»'], OFFER: [`“You could have ${k.dhcp.ip}.”`, `«يمكنك أخذ ${k.dhcp.ip}.»`], REQUEST: [`“Yes please, I take ${k.dhcp.ip}.”`, `«نعم، سآخذ ${k.dhcp.ip}.»`], ACK: [`“Done. ${k.dhcp.ip} is yours.”`, `«تم. ${k.dhcp.ip} أصبح لك.»`] };
-    return [`${a} → ${b}: ${t[k.dhcp.op][0]}`, `${a} ← ${b}: ${t[k.dhcp.op][1]}`];
+    return [`${a} → ${b}: ${t[k.dhcp.op][0]}`, `${a}\u200f ← \u200f${b}: ${t[k.dhcp.op][1]}`];
   }
-  if (k.dns) return k.dport === 53 ? [`${a} → ${b}: “What is the address of ${k.dns.name}?”`, `${a} ← ${b}: «ما عنوان ${k.dns.name}؟»`] : [`${a} → ${b}: “${k.dns.name} is ${k.dns.ip ?? 'unknown'}.”`, `${a} ← ${b}: «${k.dns.name} هو ${k.dns.ip ?? 'غير معروف'}.»`];
+  if (k.dns) return k.dport === 53 ? [`${a} → ${b}: “What is the address of ${k.dns.name}?”`, `${a}\u200f ← \u200f${b}: «ما عنوان ${k.dns.name}؟»`] : [`${a} → ${b}: “${k.dns.name} is ${k.dns.ip ?? 'unknown'}.”`, `${a}\u200f ← \u200f${b}: «${k.dns.name} هو ${k.dns.ip ?? 'غير معروف'}.»`];
   if (k.proto === 'tcp') {
     const what = PORT[k.dport!] ?? PORT[k.sport!] ?? [`port ${k.dport}`, `المنفذ ${k.dport}`];
     const t: Record<string, Bi> = { SYN: [`“Can we talk about a ${what[0]}?”`, `«هل يمكننا التحدث بشأن ${what[1]}؟»`], 'SYN-ACK': ['“Yes. Can you hear me?”', '«نعم. هل تسمعني؟»'], ACK: ['“I hear you. We are connected.”', '«أسمعك. نحن متصلان.»'], GET: ['“Send me the page, please.”', '«أرسل لي الصفحة من فضلك.»'], DATA: ['“Here is the page.”', '«ها هي الصفحة.»'], RST: ['“Nobody listens on this port.”', '«لا أحد يستمع على هذا المنفذ.»'] };
     const x = t[k.flags!] ?? ['', ''];
-    return [`${a} → ${b}: ${x[0]}`, `${a} ← ${b}: ${x[1]}`];
+    return [`${a} → ${b}: ${x[0]}`, `${a}\u200f ← \u200f${b}: ${x[1]}`];
   }
-  if (k.type === 'echo') return [`${a} → ${b}: a ping for ${k.dst}`, `${a} ← ${b}: رسالة ping إلى ${k.dst}`];
-  if (k.type === 'reply') return [`${a} → ${b}: the answer returns to ${k.dst}`, `${a} ← ${b}: الرد يعود إلى ${k.dst}`];
-  return [`${a} → ${b}: bad news for ${k.dst}, the packet did not arrive`, `${a} ← ${b}: خبر سيئ إلى ${k.dst}، لم تصل الحزمة`];
+  if (k.type === 'echo') return [`${a} → ${b}: a ping for ${k.dst}`, `${a}\u200f ← \u200f${b}: رسالة ping إلى ${k.dst}`];
+  if (k.type === 'reply') return [`${a} → ${b}: the answer returns to ${k.dst}`, `${a}\u200f ← \u200f${b}: الرد يعود إلى ${k.dst}`];
+  return [`${a} → ${b}: bad news for ${k.dst}, the packet did not arrive`, `${a}\u200f ← \u200f${b}: خبر سيئ إلى ${k.dst}، لم تصل الحزمة`];
 }
 
 type Why = (e: Drop) => { what: Bi; fix: Bi };

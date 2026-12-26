@@ -2,8 +2,8 @@ title: [Wi-Fi without tears, شبكة Wi-Fi بلا دموع]
 goal: ["You place access points and choose their channels.", "تضع نقاط الوصول وتختار قنواتها."]
 minutes: 6
 steps:
-  - title: [An access point is a switch with antennas, نقطة الوصول مبدّل بهوائيات]
-    say: ["It hangs from the ceiling and turns cable into radio. It also gets its power through the cable: **PoE**.", "تُعلّق في السقف وتحوّل الكابل إلى موجات. وتأخذ الكهرباء من الكابل نفسه: **PoE**."]
+  - title: [Wi-Fi from the ceiling, Wi-Fi من السقف]
+    say: ["An **access point** hangs high and turns cable into radio. It also gets its power through the cable: **PoE**.", "**نقطة الوصول** تُعلّق عاليًا وتحوّل الكابل إلى موجات. وتأخذ الكهرباء من الكابل نفسه: **PoE**."]
     scene: { type: closeup, id: ap }
   - title: [Neighbours must not shout together, يجب ألا يتكلم الجيران معًا]
     say: ["On 2.4 GHz the channels overlap. Move the three until none touch.", "في 2.4 غيغاهرتز تتداخل القنوات. حرّك الثلاث حتى لا تتلامس."]

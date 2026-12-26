@@ -34,7 +34,7 @@ function Mock({ n, onHit }: { n: number; onHit(at: string): void }) {
     <div class="mock-menu"><b>Practice copy</b>{['File', 'Edit', 'Options', 'View', 'Tools', 'Window', 'Help'].map((x) => <span>{x}</span>)}</div>
     <div class="mock-tabs"><span class="on">Logical</span><span>Physical</span><i class="arrow" title="Select" /><i class="x" title="Delete" /><i class="mail" title="Add simple PDU" /></div>
     <div class={`mock-space${want === 'space' ? ' want' : ''}`} onClick={() => onHit('space')}>
-      {n >= 11 && <svg viewBox="0 0 400 190" preserveAspectRatio="none"><path d="M90 130 200 55" /><path d="M310 130 200 55" />{[[108, 118], [182, 67], [292, 118], [218, 67]].map(([x, y]) => <circle cx={x} cy={y} r="4.500" />)}</svg>}
+      {n >= 11 && <svg viewBox="0 0 400 190" preserveAspectRatio="none"><path d="M90 130 200 55" /><path d="M310 130 200 55" />{[[108, 118], [182, 67], [292, 118], [218, 67]].map(([x, y]) => <path class="dot" d={`M${x} ${y}h.01`} />)}</svg>}
       {n >= 4 && <button {...spot('sw', 'dev s')}><Portrait kind="switch" size={62} /><small>2960 Switch0</small></button>}
       {n >= 7 && <><button {...spot('pc0', 'dev a')}><Portrait kind="pc" size={56} /><small>PC0</small></button><span class="dev b"><Portrait kind="pc" size={56} /><small>PC1</small></span></>}
       {n >= 16 && <span class="mock-mail"><Courier size={44} /></span>}

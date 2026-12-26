@@ -5,7 +5,7 @@ switch:
   spots:
     - { x: 51, y: 38, say: ["**Ports.** One cable for each device. The number is printed next to it.", "**المنافذ.** كابل لكل جهاز، والرقم مكتوب بجانبه."] }
     - { x: 86.500, y: 38, say: ["**Uplinks.** Faster ports that lead to another switch or a router.", "**منافذ الصعود.** أسرع، وتصل إلى مبدّل آخر أو موجّه."] }
-    - { x: 11.500, y: 38, say: ["**Lights.** Green and blinking means: a device is there and talks.", "**الأضواء.** أخضر يومض يعني: يوجد جهاز وهو يتكلم."] }
+    - { x: 21.300, y: 34, say: ["**Lights.** Green and blinking means: a device is there and talks.", "**الأضواء.** أخضر يومض يعني: يوجد جهاز وهو يتكلم."] }
     - { x: 4.900, y: 51, say: ["**Ears.** They hold the switch in a rack with screws.", "**الأذنان.** تثبّتان المبدّل في الخزانة بالبراغي."] }
 homerouter:
   alt: [The back of a home router, ظهر راوتر منزلي]
@@ -58,7 +58,7 @@ router:
   photo: File:Cisco_2800_series_router_(1).jpg
   spots:
     - { x: 44, y: 66, say: ["**Network ports.** `G0/0` and `G0/1`. Each belongs to another network.", "**منافذ الشبكة.** `G0/0` و`G0/1`. كل منها لشبكة مختلفة."] }
-    - { x: 25.700, y: 34, say: ["**Console.** Plug your laptop in here for the first setup.", "**Console.** وصّل حاسوبك هنا للإعداد الأول."] }
+    - { x: 25.700, y: 74, say: ["**Console.** Plug your laptop in here for the first setup.", "**Console.** وصّل حاسوبك هنا للإعداد الأول."] }
     - { x: 73, y: 45, say: ["**Slots.** Push a card in to get more ports.", "**فتحات.** أدخل بطاقة لتحصل على منافذ أكثر."] }
     - { x: 13, y: 47, say: ["**Power switch.** Real routers have one. In Packet Tracer switch it off before you add a card.", "**زر الكهرباء.** في Packet Tracer أطفئه قبل إضافة بطاقة."] }
 ports:

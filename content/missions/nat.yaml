@@ -28,7 +28,8 @@ steps:
       - { do: ["Mark the outer side: on `g0/1`, `ip nat outside`.", "حدّد الجهة الخارجية: على `g0/1` اكتب `ip nat outside`."], on: R1, run: "interface g0/1\nip nat outside", check: { config: [R1, "GigabitEthernet0/1\\n( .*\\n)* ip nat outside"] } }
       - { do: ["Who may go out? `access-list 1 permit 192.168.1.0 0.0.0.255`", "من يحق له الخروج؟ `access-list 1 permit 192.168.1.0 0.0.0.255`"], on: R1, run: access-list 1 permit 192.168.1.0 0.0.0.255, check: { config: [R1, "^access-list 1 permit 192.168.1.0 0.0.0.255"] } }
       - { do: ["Join them: `ip nat inside source list 1 interface g0/1 overload`", "اجمعها: `ip nat inside source list 1 interface g0/1 overload`"], on: R1, run: ip nat inside source list 1 interface g0/1 overload, check: { web: PC1 198.51.100.80, ping: PC2 Web }, tip: ["**overload** lets many PCs share one address.", "كلمة **overload** تسمح لحواسيب كثيرة بمشاركة عنوان واحد."] }
-      - { do: ["Send pings from both PCs, then read the list: `show ip nat translations`", "أرسل ping من الحاسوبين ثم اقرأ القائمة: `show ip nat translations`"], on: R1, exec: show ip nat translations, check: { did: R1 show ip nat translations } }
+      - { do: ["Ping Web from PC1: `ping 198.51.100.80`. Try it from PC2 too.", "أرسل ping من PC1 إلى Web: `ping 198.51.100.80`. وجرّب من PC2 أيضًا."], on: PC1, run: ping 198.51.100.80, check: { did: PC1 ping 198.51.100.80, ping: PC1 Web } }
+      - { do: ["Read the list on R1: `show ip nat translations`", "اقرأ القائمة على R1: `show ip nat translations`"], on: R1, exec: show ip nat translations, check: { did: R1 show ip nat translations } }
   - title: [Rebuild Cisco’s example, أعد بناء مثال Cisco]
     net: ["Same idea, but the shared address comes from a **pool** with one address, `172.16.10.1`.", "الفكرة نفسها، لكن العنوان المشترك يأتي من **مجموعة** فيها عنوان واحد `172.16.10.1`."]
     start:

@@ -14,7 +14,7 @@ steps:
   - title: [The plug has 8 wires, في المقبس 8 أسلاك]
     say: ["This order is called **T568B**. Same order on both ends makes a normal cable.", "هذا الترتيب اسمه **T568B**. الترتيب نفسه في الطرفين يصنع كابلًا عاديًا."]
     scene: { type: plug }
-  - title: [The real thing, الشيء الحقيقي]
+  - title: [The plug up close, المقبس عن قرب]
     scene: { type: closeup, id: rj45 }
   - order: [Make a cable. What comes first?, اصنع كابلًا. ما الخطوة الأولى؟]
     items: [["Strip 2–3 cm of the outer jacket", "انزع 2–3 سم من الغلاف الخارجي"], ["Untwist and sort the 8 wires", "افرد الأسلاك الثمانية ورتبها"], ["Cut them to one straight line", "اقطعها على خط مستقيم واحد"], ["Push them to the end of the plug", "ادفعها حتى نهاية المقبس"], ["Squeeze with the crimping tool", "اضغط بأداة التكبيس"], ["Test it with a cable tester", "اختبره بجهاز فحص الكابلات"]]

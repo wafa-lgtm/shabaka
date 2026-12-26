@@ -15,7 +15,7 @@ async function fill(quiet: boolean) {
     let done = 0;
     if (!quiet) offline.value = { state: 'busy', done, all: files.length };
     const todo = [...files];
-    await Promise.all(Array.from({ length: 6 }, async () => { for (let f = todo.shift(); f; f = todo.shift()) { if (!(quiet && f.startsWith('./assets/') && (await cache.match(f)))) await cache.add(f); done++; if (!quiet) offline.value = { state: 'busy', done, all: files.length }; } }));
+    await Promise.all(Array.from({ length: 6 }, async () => { for (let f = todo.shift(); f; f = todo.shift()) { if (!(quiet && f.startsWith('./assets/') && (await cache.match(f, { ignoreVary: true })))) await cache.add(f); done++; if (!quiet) offline.value = { state: 'busy', done, all: files.length }; } }));
     // Files of older releases have other names and are not needed any more.
     const keep = new Set(files.map((f) => new URL(f, location.href).href));
     for (const r of await cache.keys()) if (r.url.includes('/assets/') && !keep.has(r.url)) await cache.delete(r);

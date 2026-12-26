@@ -10,7 +10,7 @@ steps:
         - { kind: switch, name: [Switch, مبدّل], note: ["Joins devices in one place", "يصل الأجهزة في مكان واحد"] }
         - { kind: router, name: [Router, موجّه], note: ["Joins different networks", "يصل الشبكات المختلفة"] }
         - { kind: server, name: [Server, خادم], note: ["Gives pages and files", "يقدّم الصفحات والملفات"] }
-  - title: [This is a real switch, هذا مبدّل حقيقي]
+  - title: [A switch up close, مبدّل عن قرب]
     scene:
       type: closeup
       id: switch

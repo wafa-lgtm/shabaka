@@ -22,8 +22,8 @@ export function Device({ kind, mood = 'happy' }: { kind: Kind; mood?: Mood }) {
 export function Courier({ size = 96, mood = 'happy', wave = false }: { size?: number; mood?: Mood; wave?: boolean }) {
   const o = { stroke: INK, 'stroke-width': 3.2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' } as const;
   return <svg class="courier" width={size} height={size} viewBox="-54 -52 108 104" aria-hidden="true">
-    <g class="legs" fill="none" {...o}><path d="M-12 26v12h-7" /><path d="M12 26v12h7" /></g>
-    <path d="M34 2q10 4 9 14" fill="none" {...o} /><path class={wave ? 'arm' : ''} d={wave ? 'M-34 2q-12 -4 -13 -16' : 'M-34 2q-10 4 -9 14'} fill="none" {...o} />
+    <g class="limb" fill="none" {...o}><path d="M-12 26v12h-7" /><path d="M12 26v12h7" /></g>
+    <path class="limb" d="M34 2q10 4 9 14" fill="none" {...o} /><path class={`limb${wave ? ' arm' : ''}`} d={wave ? 'M-34 2q-12 -4 -13 -16' : 'M-34 2q-10 4 -9 14'} fill="none" {...o} />
     <rect x="-35" y="-22" width="70" height="49" rx="9" fill="#ffc61a" {...o} /><path d="m-33 -18 33 22 33 -22" fill="#ffe48a" {...o} />
     <Face x={0} y={12} mood={mood} s={1.05} />
     <path d="M-20 -24q2 -16 20 -16t20 16z" fill="#ff4f64" {...o} /><path d="M-26 -24h46" {...o} /><circle cx="0" cy="-31" r="3.500" fill="#fff" />
